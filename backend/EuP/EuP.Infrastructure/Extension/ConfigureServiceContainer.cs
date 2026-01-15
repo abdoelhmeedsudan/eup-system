@@ -12,6 +12,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerUI;
+using System.Reflection;
 using System.Text;
 
 namespace EuP.Infrastructure.Extension
@@ -68,7 +69,11 @@ namespace EuP.Infrastructure.Extension
             return services;
         }
 
-
+        public static IServiceCollection AddMediatRService(this IServiceCollection services, params Assembly[] assemblies)
+        {
+            services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(AppDomain.CurrentDomain.GetAssemblies()));
+            return services;
+        }
 
         public static IServiceCollection AddIdentityService(this IServiceCollection services, IConfiguration configuration)
         {

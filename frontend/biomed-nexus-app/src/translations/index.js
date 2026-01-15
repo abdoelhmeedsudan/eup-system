@@ -1,0 +1,230 @@
+export const translations = {
+    ar: {
+        hero: {
+            title: "تعلّم هندسة المستقبل:\nالهندسة الطبية الحيوية",
+            desc: "منصّة تعليمية متخصصة تقدم كورسات عملية في صيانة الأجهزة الطبية، معالجة الصور، والتكنولوجيا الحيوية بإشراف نخبة من المهندسين.",
+            btn_courses: "تصفّح الكورسات",
+            btn_start: "ابدأ مجانًا"
+        },
+        search: {
+            placeholder: "ابحث عن كورس (مثال: صيانة جهاز ECG)...",
+            btn: "بحث",
+            categories: ["أجهزة طبية", "صيانة وقائية", "معالجة صور طبية", "هندسة أنسجة", "ميكانيكا حيوية", "مشافي ذكية"]
+        },
+        courses: {
+            title: "كورسات مميزة",
+            desc: "أفضل الكورسات التقنية لتطوير مهاراتك في مجال الهندسة الطبية.",
+            items: [
+                {
+                    title: "أساسيات صيانة الأجهزة الطبية",
+                    instructor: "م. أحمد الشامي",
+                    level: "مبتدئ"
+                },
+                {
+                    title: "التصوير الطبي: MRI & CT Scan",
+                    instructor: "د. سارة الحسن",
+                    level: "متوسط"
+                },
+                {
+                    title: "تصميم الأطراف الصناعية الذكية",
+                    instructor: "م. خالد عمر",
+                    level: "متقدم"
+                }
+            ],
+            btn_enroll: "سجّل الآن",
+            student_label: "طالب"
+        },
+        features: {
+            title: "لماذا هذه المنصّة؟",
+            items: [
+                { title: "محتوى تعليمي عملي", desc: "مبني على التطبيق والمشاريع الحقيقية لضمان الاستفادة." },
+                { title: "تمارين تفاعلية", desc: "تمارين وتحديات برمجية بعد كل درس لتثبيت المعلومة." },
+                { title: "تعلّم في أي وقت", desc: "وصول مدى الحياة للمحتوى من أي جهاز وفي أي وقت." },
+                { title: "تتبّع تقدّمك", desc: "لوحة تحكم تفاعلية لمتابعة إنجازاتك وشهاداتك." }
+            ]
+        },
+        how_it_works: {
+            title: "كيف تبدأ التعلّم؟",
+            steps: [
+                { title: "أنشئ حسابك", desc: "سجّل في المنصة خلال دقائق وابدأ رحلتك." },
+                { title: "اختر الكورس", desc: "تصفّح مئات الكورسات واختر ما يناسب شغفك." },
+                { title: "تعلّم وطبّق", desc: "شاهد الدروس وحل التمارين التفاعلية." },
+                { title: "احصل على الشهادة", desc: "أتمم الكورس واحصل على شهادة معتمدة." }
+            ]
+        },
+        instructors: {
+            title: "تعلّم من خبراء المجال",
+            desc: "نخبة من المهندسين والدكاترة المتخصصين في التكنولوجيا الطبية.",
+            roles: ["بروفيسور هندسة طبية", "خصائية أجهزة مخبرية", "خبير نظم معلومات صحية"]
+        },
+        testimonials: {
+            title: "ماذا يقول طلابنا؟",
+            items: [
+                { text: "الكورسات هنا ساعدتني جداً في فهم صيانة أجهزة التصوير الطبي، وحصلت على وظيفة بفضل المهارات العملية.", role: "مهندسة طبية" },
+                { text: "شرح ممتاز لمبادئ عمل الأجهزة الطبية المعقدة، التمارين التفاعلية كانت مفيدة جداً.", role: "فني صيانة أجهزة" },
+                { text: "أنصح بشدة بكورس هندسة الأنسجة، المحتوى حديث ومتعمق جداً.", role: "باحثة في الهندسة الحيوية" }
+            ]
+        },
+        stats: {
+            title: "أرقامنا تتحدث",
+            items: [
+                { label: "طالب مسجّل" },
+                { label: "كورس متاح" },
+                { label: "ساعة محتوى" },
+                { label: "نسبة إكمال" }
+            ]
+        },
+        cta: {
+            title: "ابدأ رحلتك التعليمية الآن",
+            desc: "سجّل اليوم وابدأ التعلّم فورًا، مع إمكانية الوصول إلى كورسات مجانية ومدفوعة.",
+            btn_signup: "إنشاء حساب",
+            btn_browse: "تصفّح الكورسات"
+        },
+        faq: {
+            title: "الأسئلة الشائعة",
+            items: [
+                { q: "هل يمكنني التعلّم في أي وقت؟", a: "نعم، يمكنك الوصول للمحتوى في أي وقت ومن أي مكان." },
+                { q: "هل يوجد كورسات مجانية؟", a: "بالتأكيد، نوفر العديد من الكورسات المجانية في مجالات مختلفة." },
+                { q: "هل أحصل على شهادة؟", a: "نعم، تحصل على شهادة إتمام معتمدة بعد إنهاء متطلبات الكورس." },
+                { q: "هل يمكنني استرجاع المبلغ؟", a: "نعم، نضمن لك استرجاع المبلغ خلال 30 يوم إذا لم يعجبك المحتوى." }
+            ]
+        },
+        footer: {
+            about_title: "عن المنصّة",
+            about_desc: "منصتك الأولى لتعلم الهندسة الطبية الحيوية وصيانة الأجهزة الطبية بطريقة عملية وتفاعلية.",
+            links_title: "روابط سريعة",
+            links: ["الكورسات", "المدرّسون", "عن المنصّة"],
+            support_title: "المساعدة والدعم",
+            support: ["تواصل معنا", "الأسئلة الشائعة", "سياسة الخصوصية", "الشروط والأحكام"],
+            rights: "جميع الحقوق محفوظة ©"
+        },
+        register: {
+            title: "إنشاء حساب جديد",
+            desc: "انضم إلينا وابدأ رحلة التعلم اليوم.",
+            name_label: "الاسم الكامل",
+            name_placeholder: "أدخل اسمك الكامل",
+            email_label: "البريد الإلكتروني",
+            email_placeholder: "name@example.com",
+            password_label: "كلمة المرور",
+            password_placeholder: "أدخل كلمة المرور",
+            confirm_password_label: "تأكيد كلمة المرور",
+            confirm_password_placeholder: "أعد إدخال كلمة المرور",
+            submit_btn: "تسجيل",
+            login_link: "لديك حساب بالفعل؟ تسجيل الدخول"
+        }
+    },
+    en: {
+        hero: {
+            title: "Learn Future Engineering:\nBiomedical Engineering",
+            desc: "A specialized educational platform offering practical courses in medical device maintenance, image processing, and biotechnology under the supervision of elite engineers.",
+            btn_courses: "Browse Courses",
+            btn_start: "Start for Free"
+        },
+        search: {
+            placeholder: "Search for a course (e.g., ECG maintenance)...",
+            btn: "Search",
+            categories: ["Medical Devices", "Preventive Maintenance", "Medical Imaging", "Tissue Engineering", "Biomechanics", "Smart Hospitals"]
+        },
+        courses: {
+            title: "Featured Courses",
+            desc: "Top technical courses to advance your biomedical engineering skills.",
+            items: [
+                {
+                    title: "Medical Device Maintenance Basics",
+                    instructor: "Eng. Ahmed Al-Shami",
+                    level: "Beginner"
+                },
+                {
+                    title: "Medical Imaging: MRI & CT Scan",
+                    instructor: "Dr. Sarah Al-Hassan",
+                    level: "Intermediate"
+                },
+                {
+                    title: "Smart Prosthetics Design",
+                    instructor: "Eng. Khaled Omar",
+                    level: "Advanced"
+                }
+            ],
+            btn_enroll: "Enroll Now",
+            student_label: "Students"
+        },
+        features: {
+            title: "Why Choose Us?",
+            items: [
+                { title: "Practical Content", desc: "Based on real applications and projects to ensure value." },
+                { title: "Interactive Exercises", desc: "Coding exercises and challenges after each lesson." },
+                { title: "Learn Anytime", desc: "Lifetime access to content from any device." },
+                { title: "Track Progress", desc: "Interactive dashboard to track your achievements." }
+            ]
+        },
+        how_it_works: {
+            title: "How to Start?",
+            steps: [
+                { title: "Create Account", desc: "Sign up in minutes and start your journey." },
+                { title: "Choose Course", desc: "Browse hundreds of courses and find your passion." },
+                { title: "Learn & Apply", desc: "Watch lessons and solve interactive exercises." },
+                { title: "Get Certified", desc: "Complete courses and earn accredited certificates." }
+            ]
+        },
+        instructors: {
+            title: "Learn from Experts",
+            desc: "Elite engineers and doctors specializing in medical technology.",
+            roles: ["Biomedical Engineering Professor", "Lab Equipment Specialist", "Health IS Expert"]
+        },
+        testimonials: {
+            title: "What Our Students Say",
+            items: [
+                { text: "The courses here helped me understand medical imaging maintenance, and I got a job thanks to these skills.", role: "Biomedical Engineer" },
+                { text: "Excellent explanation of complex medical devices. Interactive exercises were very helpful.", role: "Device Technician" },
+                { text: "I highly recommend the Tissue Engineering course, the content is very modern and deep.", role: "Bio-engineering Researcher" }
+            ]
+        },
+        stats: {
+            title: "Our Numbers Speak",
+            items: [
+                { label: "Students Enrolled" },
+                { label: "Courses Available" },
+                { label: "Hours of Content" },
+                { label: "Completion Rate" }
+            ]
+        },
+        cta: {
+            title: "Start Your Learning Journey Now",
+            desc: "Register today and start learning immediately, with access to free and paid courses.",
+            btn_signup: "Create Account",
+            btn_browse: "Browse Courses"
+        },
+        faq: {
+            title: "Frequently Asked Questions",
+            items: [
+                { q: "Can I learn at any time?", a: "Yes, you can access content anytime, anywhere." },
+                { q: "Are there free courses?", a: "Absolutely, we offer many free courses in various fields." },
+                { q: "Do I get a certificate?", a: "Yes, you receive a certificate upon completing course requirements." },
+                { q: "Can I get a refund?", a: "Yes, we guarantee a 30-day refund if you are not satisfied." }
+            ]
+        },
+        footer: {
+            about_title: "About Platform",
+            about_desc: "Your premier platform for learning Biomedical Engineering and medical device maintenance practically.",
+            links_title: "Quick Links",
+            links: ["Courses", "Instructors", "About Us"],
+            support_title: "Help & Support",
+            support: ["Contact Us", "FAQ", "Privacy Policy", "Terms & Conditions"],
+            rights: "All rights reserved ©"
+        },
+        register: {
+            title: "Create New Account",
+            desc: "Join us and start your learning journey today.",
+            name_label: "Full Name",
+            name_placeholder: "Enter your full name",
+            email_label: "Email Address",
+            email_placeholder: "name@example.com",
+            password_label: "Password",
+            password_placeholder: "Enter your password",
+            confirm_password_label: "Confirm Password",
+            confirm_password_placeholder: "Re-enter your password",
+            submit_btn: "Register",
+            login_link: "Already have an account? Login"
+        }
+    }
+};

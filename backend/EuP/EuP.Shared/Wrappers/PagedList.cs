@@ -10,25 +10,44 @@ namespace EuP.Shared.Wrappers
         public int TotalCount { get; set; }
         public bool HasPrevious => CurrentPage > 1;
         public bool HasNext => CurrentPage < TotalPages;
-        public List<T> Items { get; set; }
+        public List<T> Items { get; set; } = new();
 
         public PagedList(List<T> items, int count, int pageNumber, int pageSize)
         {
             TotalCount = count;
-            PageSize = pageSize;
-            CurrentPage = pageNumber;
-            TotalPages = (int)Math.Ceiling(count / (double)pageSize);
-            Items = items;
+            PageSize = pageSize <= 0 ? 10 : pageSize;
+            CurrentPage = pageNumber <= 0 ? 1 : pageNumber;
+
+            TotalPages = (int)Math.Ceiling(count / (double)PageSize);
+            Items = items ?? new List<T>();
         }
 
-        public static async Task<PagedList<T>> ToPagedListAsync(IQueryable<T> query, int pageNumber, int pageSize)
+        // ✅ New overload with CancellationToken (recommended)
+        public static async Task<PagedList<T>> ToPagedListAsync(
+            IQueryable<T> query,
+            int pageNumber,
+            int pageSize,
+            CancellationToken cancellationToken)
         {
-            var count = await query.CountAsync();
-            var items = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+            pageNumber = pageNumber <= 0 ? 1 : pageNumber;
+            pageSize = pageSize <= 0 ? 10 : pageSize;
 
-            var result = new PagedList<T>(items, count, pageNumber, pageSize);
+            var count = await query.CountAsync(cancellationToken);
+            var items = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
 
-            return result;
+            return new PagedList<T>(items, count, pageNumber, pageSize);
+        }
+
+        // ✅ Keep old signature for backward compatibility
+        public static Task<PagedList<T>> ToPagedListAsync(
+            IQueryable<T> query,
+            int pageNumber,
+            int pageSize)
+        {
+            return ToPagedListAsync(query, pageNumber, pageSize, CancellationToken.None);
         }
     }
 }

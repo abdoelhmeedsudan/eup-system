@@ -1,6 +1,7 @@
 using EuP.Shared.Wrappers;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 using System.Security.Claims;
 
 namespace EuP.Api.Controllers
@@ -24,10 +25,44 @@ namespace EuP.Api.Controllers
         protected string CurrentUserName
             => User.FindFirstValue(ClaimTypes.Name) ?? string.Empty;
 
-        protected async Task<ActionResult<Response<TResult>>> APIExecute<TResult>(IRequest<Response<TResult>> req)
+        public async Task<IActionResult> APIExecute<TResponse>(IRequest<TResponse> request)
         {
-            var response = await Mediator.Send(req);
-            return Ok(response);
+            try
+            {
+                var response = await Mediator.Send(request);
+                return Ok(response);
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(new Response<int>
+                {
+                    Data = 0,
+                    Message = ex.Message,
+                    HttpStatusCode = HttpStatusCode.NotFound,
+                    Succeeded = false
+                });
+            }
+            catch (ForbiddenAccessException ex)
+            {
+                return StatusCode((int)HttpStatusCode.Forbidden, new Response<int>
+                {
+                    Data = 0,
+                    Message = ex.Message,
+                    HttpStatusCode = HttpStatusCode.Forbidden,
+                    Succeeded = false
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new Response<int>
+                {
+                    Data = 0,
+                    Message = ex.Message,
+                    HttpStatusCode = HttpStatusCode.BadRequest,
+                    Succeeded = false
+                });
+            }
         }
+
     }
 }

@@ -1,4 +1,6 @@
 ﻿using AutoMapper;
+using EuP.Application.CourseCategoryDtos;
+using EuP.Domain.Entities.Application;
 
 namespace EuP.Application.AutoMapper
 {
@@ -6,6 +8,10 @@ namespace EuP.Application.AutoMapper
     {
         public AutoMapperProfile()
         {
+            // DumpTruck Mappings
+            CreateMap<CreateCourseCategoryDto, CourseCategory>();
+            CreateMap<UpdateCourseCategoryDto, CourseCategory>();
+            CreateMap<CourseCategory, CourseCategoryDto>();
         }
     }
 }

@@ -30,4 +30,5 @@ namespace EuP.Domain.Entities.Configuration
             return passHash.HashPassword(user, "Admin@0489");
         }
     }
+
 }
