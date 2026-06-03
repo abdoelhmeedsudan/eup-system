@@ -20,6 +20,10 @@ namespace EuP.Persistent.Contexts
         public DbSet<Payment> Payments => Set<Payment>();
         public DbSet<Coupon> Coupons => Set<Coupon>();
         public DbSet<CourseCategory> CourseCategories => Set<CourseCategory>();
+        public DbSet<FileAttachment> FileAttachments => Set<FileAttachment>();
+        public DbSet<LessonProgress> LessonProgress => Set<LessonProgress>();
+        public DbSet<CourseRating> CourseRatings => Set<CourseRating>();
+        public DbSet<CourseCertificate> CourseCertificates => Set<CourseCertificate>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -40,6 +44,10 @@ namespace EuP.Persistent.Contexts
             // Payments
             modelBuilder.ApplyConfiguration(new PaymentConfiguration());
             modelBuilder.ApplyConfiguration(new CouponConfiguration());
+            modelBuilder.ApplyConfiguration(new FileAttachmentConfiguration());
+            modelBuilder.ApplyConfiguration(new LessonProgressConfiguration());
+            modelBuilder.ApplyConfiguration(new CourseRatingConfiguration());
+            modelBuilder.ApplyConfiguration(new CourseCertificateConfiguration());
         }
     }
 

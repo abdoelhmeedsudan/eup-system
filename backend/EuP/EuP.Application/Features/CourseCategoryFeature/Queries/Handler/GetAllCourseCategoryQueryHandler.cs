@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
-using EuP.Application.CourseCategoryDtos;
+using EuP.Application.Dtos.CourseCategoryDtos;
 using EuP.Application.Features.CourseCategoryFeature.Queries.Query;
 using EuP.Domain.Entities.Application;
 using EuP.Persistent.Contexts;

@@ -1,6 +1,12 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { User } from '@supabase/supabase-js';
-import { supabase, Profile } from '../lib/supabase';
+import { createContext, useContext, useEffect, useState, useCallback, useMemo, ReactNode } from 'react';
+import { Profile } from '../lib/supabase';
+import { login } from '../services/apiClient';
+
+export interface User {
+  id: string;
+  email: string;
+  name?: string;
+}
 
 interface AuthContextType {
   user: User | null;
@@ -13,72 +19,87 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export function AuthProvider({ children }: { children: ReactNode }) {
+interface AuthProviderProps {
+  readonly children: ReactNode;
+}
+
+export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        loadProfile(session.user.id);
-      } else {
-        setLoading(false);
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      (async () => {
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          await loadProfile(session.user.id);
+  const checkAuth = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const userData = localStorage.getItem('user');
+      
+      if (token && userData) {
+        // Check if token is expired
+        const expiresAt = localStorage.getItem('expiresAt');
+        if (expiresAt && new Date(expiresAt) > new Date()) {
+          const parsedUser = JSON.parse(userData);
+          setUser(parsedUser);
+          // You can load profile here if needed from API
         } else {
-          setProfile(null);
-          setLoading(false);
+          // Token expired, clear storage
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          localStorage.removeItem('expiresAt');
+          setUser(null);
         }
-      })();
-    });
-
-    return () => subscription.unsubscribe();
+      } else {
+        setUser(null);
+      }
+    } catch (err) {
+      console.error('Error checking auth:', err);
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  async function loadProfile(userId: string) {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle();
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
 
-    if (data) {
-      setProfile(data);
-    }
-    setLoading(false);
-  }
+  const signIn = useCallback(async (email: string, password: string) => {
+    const result = await login(email, password);
+    
+    // Store token and expiration
+    localStorage.setItem('token', result.token);
+    localStorage.setItem('expiresAt', result.expiresAt.toISOString());
+    
+    // Create user object from email (you may want to get more user data from API)
+    const userData: User = {
+      id: email, // You might want to get actual user ID from API response
+      email: email,
+    };
+    
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
+  }, []);
 
-  async function signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
-  }
+  const signUp = useCallback(async (_email: string, _password: string, _fullName: string) => {
+    // If you have a signup endpoint, implement it here
+    // For now, we'll just throw an error
+    throw new Error('تسجيل المستخدمين الجدد غير متاح حالياً');
+  }, []);
 
-  async function signUp(email: string, password: string, fullName: string) {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName }
-      }
-    });
-    if (error) throw error;
-  }
+  const signOut = useCallback(async () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('expiresAt');
+    setUser(null);
+    setProfile(null);
+  }, []);
 
-  async function signOut() {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-  }
+  const value = useMemo(
+    () => ({ user, profile, loading, signIn, signUp, signOut }),
+    [user, profile, loading, signIn, signUp, signOut]
+  );
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

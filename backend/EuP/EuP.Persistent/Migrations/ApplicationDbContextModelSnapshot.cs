@@ -53,11 +53,22 @@ namespace EuP.Persistent.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("MaxUsageCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MinPurchaseAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("ModifiedBy")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime?>("ModifiedOn")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("UsageCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<decimal>("Value")
                         .HasColumnType("decimal(18,2)");
@@ -67,7 +78,10 @@ namespace EuP.Persistent.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Coupons", (string)null);
+                    b.ToTable("Coupons", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Coupons_UsageCount_MaxUsageCount", "UsageCount <= COALESCE(MaxUsageCount, UsageCount)");
+                        });
                 });
 
             modelBuilder.Entity("EuP.Domain.Entities.Application.Course", b =>
@@ -113,10 +127,9 @@ namespace EuP.Persistent.Migrations
                     b.Property<int>("EstimatedDurationMinutes")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("InstructorId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("InstructorId1")
+                    b.Property<string>("InstructorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<bool>("IsDeleted")
@@ -169,7 +182,7 @@ namespace EuP.Persistent.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("InstructorId1");
+                    b.HasIndex("InstructorId");
 
                     b.HasIndex("Level");
 
@@ -228,6 +241,82 @@ namespace EuP.Persistent.Migrations
                         .IsUnique();
 
                     b.ToTable("CourseCategories", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("8b956f44-2a41-4a8d-9d38-0247cbaed201"),
+                            Code = "PROGRAMMING",
+                            CreatedBy = "System",
+                            CreatedOn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DescriptionAr = "دورات تطوير البرمجيات وتقنيات الويب.",
+                            DescriptionEn = "Software development and web technologies courses.",
+                            IsDeleted = false,
+                            NameAr = "البرمجة",
+                            NameEn = "Programming"
+                        },
+                        new
+                        {
+                            Id = new Guid("2d5f4b34-1f8a-4e94-b2b4-0f89473fea59"),
+                            Code = "BUSINESS",
+                            CreatedBy = "System",
+                            CreatedOn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DescriptionAr = "دورات في ريادة الأعمال والإدارة.",
+                            DescriptionEn = "Entrepreneurship and management courses.",
+                            IsDeleted = false,
+                            NameAr = "الأعمال",
+                            NameEn = "Business"
+                        },
+                        new
+                        {
+                            Id = new Guid("d97e7c73-662a-461d-8d95-1d4d8da11ccf"),
+                            Code = "DESIGN",
+                            CreatedBy = "System",
+                            CreatedOn = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DescriptionAr = "دورات التصميم الجرافيكي وتجربة المستخدم.",
+                            DescriptionEn = "Graphic design and user experience courses.",
+                            IsDeleted = false,
+                            NameAr = "التصميم",
+                            NameEn = "Design"
+                        });
+                });
+
+            modelBuilder.Entity("EuP.Domain.Entities.Application.CourseCertificate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("newsequentialid()");
+
+                    b.Property<string>("CertificateUrl")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("IssuedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("EnrollmentId");
+
+                    b.HasIndex("StudentId", "CourseId")
+                        .IsUnique();
+
+                    b.ToTable("CourseCertificates", (string)null);
                 });
 
             modelBuilder.Entity("EuP.Domain.Entities.Application.CourseEnrollment", b =>
@@ -349,15 +438,63 @@ namespace EuP.Persistent.Migrations
                     b.ToTable("CourseLessons", (string)null);
                 });
 
-            modelBuilder.Entity("EuP.Domain.Entities.Application.CourseSection", b =>
+            modelBuilder.Entity("EuP.Domain.Entities.Application.CourseRating", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("newsequentialid()");
 
-                    b.Property<string>("AppUserId")
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("CourseId", "StudentId")
+                        .IsUnique();
+
+                    b.ToTable("CourseRatings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseRatings_Rating_Range", "Rating >= 1 AND Rating <= 5");
+                        });
+                });
+
+            modelBuilder.Entity("EuP.Domain.Entities.Application.CourseSection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("newsequentialid()");
 
                     b.Property<Guid>("CourseId")
                         .HasColumnType("uniqueidentifier");
@@ -393,11 +530,101 @@ namespace EuP.Persistent.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AppUserId");
-
                     b.HasIndex("CourseId");
 
                     b.ToTable("CourseSections", (string)null);
+                });
+
+            modelBuilder.Entity("EuP.Domain.Entities.Application.FileAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("newsequentialid()");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("RefId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RefId");
+
+                    b.ToTable("FileAttachments", (string)null);
+                });
+
+            modelBuilder.Entity("EuP.Domain.Entities.Application.LessonProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("newsequentialid()");
+
+                    b.Property<DateTime?>("CompletedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCompleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("LessonId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("WatchedSeconds")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("StudentId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("LessonProgress", (string)null);
                 });
 
             modelBuilder.Entity("EuP.Domain.Entities.Application.Payment", b =>
@@ -547,16 +774,16 @@ namespace EuP.Persistent.Migrations
                         {
                             Id = "B22698B8-42A2-4115-9631-1C2D1E2AC5F7",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "d18f33fb-07dd-4861-b2c1-a6ca90a295b3",
-                            Email = "abdoelhmeedsudan@gmail.com",
+                            ConcurrencyStamp = "71e9b82e-9f48-4c94-90e7-a219e4b8b5cc",
+                            Email = "Admin@gmail.com",
                             EmailConfirmed = true,
                             FullName = "System Administrator",
                             LockoutEnabled = false,
-                            NormalizedEmail = "abdoelhmeedsudan@gmail.com",
+                            NormalizedEmail = "Admin@gmail.com",
                             NormalizedUserName = "ADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEP3dI47KnzPVeMw37OHgu5IsSt49iBqWDkxfJ+Veu8oFpI3KJm9FSWVoyuAfPaPvNA==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEEUBQYouiThD/pi0nR0qm+hFpiJ11F4eQVWAIw+HBzztnFbU0fKjCTN68svOALdJSg==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "76e7c7c6-9a81-4d37-84c0-94b9aa094b6d",
+                            SecurityStamp = "793f4564-662e-42a7-b98e-be88876e32d8",
                             TwoFactorEnabled = false,
                             UserName = "Admin"
                         });
@@ -594,6 +821,18 @@ namespace EuP.Persistent.Migrations
                             Id = "2301D884-221A-4E7D-B509-0113DCC043E1",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = "A1B2C3D4-E5F6-7890-ABCD-EF1234567890",
+                            Name = "Instructor",
+                            NormalizedName = "INSTRUCTOR"
+                        },
+                        new
+                        {
+                            Id = "B2C3D4E5-F6A7-8901-BCDE-F12345678901",
+                            Name = "Student",
+                            NormalizedName = "STUDENT"
                         });
                 });
 
@@ -719,12 +958,41 @@ namespace EuP.Persistent.Migrations
                         .IsRequired();
 
                     b.HasOne("EuP.Domain.Entities.UserManagement.AppUser", "Instructor")
-                        .WithMany()
-                        .HasForeignKey("InstructorId1");
+                        .WithMany("Courses")
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Category");
 
                     b.Navigation("Instructor");
+                });
+
+            modelBuilder.Entity("EuP.Domain.Entities.Application.CourseCertificate", b =>
+                {
+                    b.HasOne("EuP.Domain.Entities.Application.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EuP.Domain.Entities.Application.CourseEnrollment", "Enrollment")
+                        .WithMany()
+                        .HasForeignKey("EnrollmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EuP.Domain.Entities.UserManagement.AppUser", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Enrollment");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("EuP.Domain.Entities.Application.CourseEnrollment", b =>
@@ -763,12 +1031,27 @@ namespace EuP.Persistent.Migrations
                     b.Navigation("Section");
                 });
 
+            modelBuilder.Entity("EuP.Domain.Entities.Application.CourseRating", b =>
+                {
+                    b.HasOne("EuP.Domain.Entities.Application.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EuP.Domain.Entities.UserManagement.AppUser", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("EuP.Domain.Entities.Application.CourseSection", b =>
                 {
-                    b.HasOne("EuP.Domain.Entities.UserManagement.AppUser", null)
-                        .WithMany("Sections")
-                        .HasForeignKey("AppUserId");
-
                     b.HasOne("EuP.Domain.Entities.Application.Course", "Course")
                         .WithMany("Sections")
                         .HasForeignKey("CourseId")
@@ -776,6 +1059,25 @@ namespace EuP.Persistent.Migrations
                         .IsRequired();
 
                     b.Navigation("Course");
+                });
+
+            modelBuilder.Entity("EuP.Domain.Entities.Application.LessonProgress", b =>
+                {
+                    b.HasOne("EuP.Domain.Entities.Application.CourseLesson", "Lesson")
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EuP.Domain.Entities.UserManagement.AppUser", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("EuP.Domain.Entities.Application.Payment", b =>
@@ -873,9 +1175,9 @@ namespace EuP.Persistent.Migrations
 
             modelBuilder.Entity("EuP.Domain.Entities.UserManagement.AppUser", b =>
                 {
-                    b.Navigation("Enrollments");
+                    b.Navigation("Courses");
 
-                    b.Navigation("Sections");
+                    b.Navigation("Enrollments");
                 });
 #pragma warning restore 612, 618
         }

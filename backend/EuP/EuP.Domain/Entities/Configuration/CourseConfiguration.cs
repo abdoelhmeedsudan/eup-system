@@ -82,7 +82,15 @@ namespace EuP.Domain.Entities.Configuration
             // Instructor
             // ========================
             builder.Property(x => x.InstructorId)
-                   .IsRequired();
+                   .IsRequired()
+                   .HasMaxLength(450);
+
+            builder.HasOne(x => x.Instructor)
+                   .WithMany(x => x.Courses)
+                   .HasForeignKey(x => x.InstructorId)
+                   .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(x => x.InstructorId);
 
           
             // ========================

@@ -1,0 +1,14 @@
+using EuP.Domain.Enums;
+
+namespace EuP.Application.Dtos.CouponDtos
+{
+    public class UpdateCouponDto
+    {
+        public Guid Id { get; set; }
+        public string Code { get; set; } = null!;
+        public DiscountType DiscountType { get; set; }
+        public decimal Value { get; set; }
+        public DateTime? ExpireOn { get; set; }
+        public bool IsActive { get; set; }
+    }
+}

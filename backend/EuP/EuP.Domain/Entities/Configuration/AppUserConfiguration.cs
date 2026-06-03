@@ -15,8 +15,8 @@ namespace EuP.Domain.Entities.Configuration
                 Id = AdministratorId,
                 UserName = "Admin",
                 NormalizedUserName = "Admin".ToUpper(),
-                Email = "abdoelhmeedsudan@gmail.com",
-                NormalizedEmail = "abdoelhmeedsudan@gmail.com",
+                Email = "Admin@gmail.com",
+                NormalizedEmail = "Admin@gmail.com",
                 EmailConfirmed = true,
                 FullName = "System Administrator",
             };

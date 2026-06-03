@@ -1,4 +1,4 @@
-﻿using EuP.Application.CourseCategoryDtos;
+﻿using EuP.Application.Dtos.CourseCategoryDtos;
 using EuP.Shared.Wrappers;
 using MediatR;
 

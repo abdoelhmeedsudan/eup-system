@@ -212,7 +212,7 @@ function ContentModal({
             <label className="block text-sm font-medium text-slate-700 mb-2">الحالة</label>
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) => setStatus(e.target.value as 'published' | 'draft' | 'archived')}
               className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
             >
               <option value="draft">مسودة</option>

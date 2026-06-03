@@ -1,4 +1,4 @@
-﻿using EuP.Application.CourseCategoryDtos;
+﻿using EuP.Application.Dtos.CourseCategoryDtos;
 using EuP.Application.Features.CourseCategoryFeature.Commands.Create;
 using EuP.Application.Features.CourseCategoryFeature.Commands.Delete;
 using EuP.Application.Features.CourseCategoryFeature.Commands.Update;

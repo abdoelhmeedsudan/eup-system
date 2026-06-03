@@ -9,7 +9,9 @@ namespace EuP.Domain.Entities.Configuration
     {
         public void Configure(EntityTypeBuilder<Coupon> builder)
         {
-            builder.ToTable("Coupons");
+            builder.ToTable("Coupons", t =>
+                t.HasCheckConstraint("CK_Coupons_UsageCount_MaxUsageCount",
+                    "UsageCount <= COALESCE(MaxUsageCount, UsageCount)"));
 
             builder.HasKey(x => x.Id);
 
@@ -22,6 +24,9 @@ namespace EuP.Domain.Entities.Configuration
 
             builder.HasIndex(x => x.Code)
                    .IsUnique();
+
+            builder.Property(x => x.UsageCount)
+                   .HasDefaultValue(0);
 
             builder.HasQueryFilter(x => !x.IsDeleted);
         }

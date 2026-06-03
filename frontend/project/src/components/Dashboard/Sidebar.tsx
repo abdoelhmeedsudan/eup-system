@@ -1,5 +1,6 @@
-import { LayoutDashboard, FileText, Settings, LogOut, Users } from 'lucide-react';
+import { LayoutDashboard, FileText, Settings, LogOut, Users, FolderTree, BookOpen } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 interface SidebarProps {
   activeTab: string;
@@ -8,6 +9,7 @@ interface SidebarProps {
 
 export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
   const { signOut, profile } = useAuth();
+  const navigate = useNavigate();
 
   const menuItems = [
     { id: 'dashboard', label: 'لوحة التحكم', icon: LayoutDashboard },
@@ -45,7 +47,21 @@ export function Sidebar({ activeTab, setActiveTab }: SidebarProps) {
         })}
       </nav>
 
-      <div className="p-4 border-t border-slate-700">
+      <div className="p-4 border-t border-slate-700 space-y-2">
+        <button
+          onClick={() => navigate('/courses')}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-700/50 transition-all"
+        >
+          <BookOpen className="w-5 h-5" />
+          <span className="font-medium">الدورات</span>
+        </button>
+        <button
+          onClick={() => navigate('/course-categories')}
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-slate-700/50 transition-all"
+        >
+          <FolderTree className="w-5 h-5" />
+          <span className="font-medium">فئات الدورات</span>
+        </button>
         <button
           onClick={() => signOut()}
           className="w-full flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-red-600/20 text-red-400 transition-all"

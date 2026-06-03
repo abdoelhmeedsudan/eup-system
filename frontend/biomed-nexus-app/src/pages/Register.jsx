@@ -1,24 +1,64 @@
 import React, { useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import apiClient from '../services/apiClient';
 
 const Register = () => {
     const { t } = useLanguage();
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
         password: '',
         confirmPassword: ''
     });
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
+        setError(''); // Clear error when user types
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        console.log('Register Data:', formData);
-        alert('User Registration Simulated!');
+        setError('');
+        setLoading(true);
+
+        // Validate passwords match
+        if (formData.password !== formData.confirmPassword) {
+            setError('Passwords do not match');
+            setLoading(false);
+            return;
+        }
+
+        try {
+            // Map form data to API expected format
+            const registerData = {
+                fullName: formData.name,
+                email: formData.email,
+                password: formData.password
+            };
+
+            const response = await apiClient.post('/Auth/register', registerData);
+console.log(response);
+            if (response.success) {
+                // Registration successful
+                alert('Registration successful! Please login.');
+                navigate('/');
+            } else {
+                // Handle error from API
+                setError(response.message || 'Registration failed. Please try again.');
+            }
+        } catch (err) {
+            // Handle error response
+            // apiClient interceptor returns err.response.data, so err should be the response data object
+            const errorMessage = err?.message || err?.response?.data?.message || 'An error occurred. Please try again.';
+            setError(errorMessage);
+            console.error('Registration error:', err);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -44,6 +84,20 @@ const Register = () => {
                 <p style={{ textAlign: 'center', marginBottom: '2rem', color: 'var(--text-secondary)' }}>
                     {t('register.desc')}
                 </p>
+
+                {error && (
+                    <div style={{
+                        padding: '0.75rem',
+                        marginBottom: '1rem',
+                        borderRadius: 'var(--radius-md)',
+                        backgroundColor: '#fee2e2',
+                        border: '1px solid #fecaca',
+                        color: '#dc2626',
+                        fontSize: '0.875rem'
+                    }}>
+                        {error}
+                    </div>
+                )}
 
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                     <div className="form-group">
@@ -134,8 +188,18 @@ const Register = () => {
                         />
                     </div>
 
-                    <button type="submit" className="btn btn-primary" style={{ width: '100%', padding: '1rem' }}>
-                        {t('register.submit_btn')}
+                    <button 
+                        type="submit" 
+                        className="btn btn-primary" 
+                        disabled={loading}
+                        style={{ 
+                            width: '100%', 
+                            padding: '1rem',
+                            opacity: loading ? 0.6 : 1,
+                            cursor: loading ? 'not-allowed' : 'pointer'
+                        }}
+                    >
+                        {loading ? 'Registering...' : t('register.submit_btn')}
                     </button>
                 </form>
 

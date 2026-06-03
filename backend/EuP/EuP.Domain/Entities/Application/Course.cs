@@ -50,7 +50,7 @@ namespace EuP.Domain.Entities.Application
         // ========================
         // Instructor
         // ========================
-        public Guid InstructorId { get; set; }
+        public string InstructorId { get; set; } = null!;
         public AppUser Instructor { get; set; } = null!;
 
         // ========================

@@ -7,7 +7,7 @@ namespace EuP.Domain.Entities.UserManagement
     {
         public string FullName { get; set; }
         // Navigation
-        public ICollection<CourseSection> Sections { get; set; } = new HashSet<CourseSection>();
+        public ICollection<Course> Courses { get; set; } = new HashSet<Course>();
         public ICollection<CourseEnrollment> Enrollments { get; set; } = new HashSet<CourseEnrollment>();
     }
 }

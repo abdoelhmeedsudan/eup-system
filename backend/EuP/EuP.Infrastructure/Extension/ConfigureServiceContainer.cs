@@ -1,7 +1,9 @@
 ﻿using EuP.Application.AutoMapper;
+using EuP.Application.Common;
 using EuP.Domain.Entities.UserManagement;
 using EuP.Domain.HelperServices;
 using EuP.Persistent.Contexts;
+using EuP.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Identity;
@@ -172,7 +174,14 @@ namespace EuP.Infrastructure.Extension
 
         public static IServiceCollection AddFileSetting(this IServiceCollection services, IConfiguration configuration)
         {
+            services.AddScoped<IFileStorageService, FileStorageService>();
+            return services;
+        }
 
+        public static IServiceCollection AddCurrentUserService(this IServiceCollection services)
+        {
+            services.AddHttpContextAccessor();
+            services.AddScoped<ICurrentUserService, CurrentUserService>();
             return services;
         }
 

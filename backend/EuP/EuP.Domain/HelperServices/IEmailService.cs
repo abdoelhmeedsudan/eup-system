@@ -1,5 +1,4 @@
-﻿
-namespace EuP.Domain.HelperServices
+﻿namespace EuP.Domain.HelperServices
 {
     public interface IEmailService
     {
