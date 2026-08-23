@@ -23,13 +23,10 @@ interface Course {
   enrollmentsCount: number;
 }
 
-// The backend derives the real instructor from the JWT and discards whatever is sent here
-// (CreateCourseCommandHandler overwrites it; UpdateCourseCommandHandler never reads it at all).
-// Sent only as a defensive fallback in case an older/un-migrated backend still enforces it as
-// required — never surfaced as an editable field in the UI.
-const PLACEHOLDER_INSTRUCTOR_ID = "00000000-0000-0000-0000-000000000000";
-
-// InstructorId is intentionally absent — the backend derives it from the JWT.
+// NOTE: as of 2026-08-23, CreateCourseCommandHandler always overwrites InstructorId with the
+// logged-in user's own id, and UpdateCourseCommandHandler never reads it from the body at all.
+// Sending a real instructorId here currently has NO effect on the saved course — this was a
+// deliberate choice (documented in README.md) to expose the field in the UI anyway.
 export interface CourseDTO {
   titleAr: string;
   titleEn: string;
@@ -45,6 +42,7 @@ export interface CourseDTO {
   promoVideoUrl: string;
   estimatedDurationMinutes: number;
   status: number;
+  instructorId: string;
 }
 
 export const courseService = {
@@ -75,7 +73,7 @@ export const courseService = {
 
   // POST /api/Course - Create
   create: async (data: CourseDTO): Promise<Course> => {
-    const response = await api.post<ApiEnvelope<Course>>("/Course", { ...data, instructorId: PLACEHOLDER_INSTRUCTOR_ID });
+    const response = await api.post<ApiEnvelope<Course>>("/Course", data);
     if (response.succeeded && response.data) {
       return response.data;
     }
@@ -87,11 +85,7 @@ export const courseService = {
   // The backend's UpdateCourseCommandHandler looks the entity up by the body's `id`, not the URL
   // segment, so it must be included explicitly here even though callers only pass the DTO fields.
   update: async (id: string, data: CourseDTO): Promise<Course> => {
-    const response = await api.put<ApiEnvelope<Course>>(`/Course/${id}`, {
-      ...data,
-      id,
-      instructorId: PLACEHOLDER_INSTRUCTOR_ID,
-    });
+    const response = await api.put<ApiEnvelope<Course>>(`/Course/${id}`, { ...data, id });
     if (response.succeeded && response.data) {
       return response.data;
     }

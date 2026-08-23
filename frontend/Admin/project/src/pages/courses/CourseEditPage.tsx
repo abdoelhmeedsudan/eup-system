@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { courseService } from "../../services/courseService";
 import { courseCategoryService, type CourseCategory } from "../../services/courseCategoryService";
+import { instructorService, type Instructor } from "../../services/instructorService";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { TextareaInput } from "../../components/common/TextareaInput";
@@ -19,6 +20,7 @@ export function CourseEditPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [categories, setCategories] = useState<CourseCategory[]>([]);
+  const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [formData, setFormData] = useState({
     titleAr: "",
     titleEn: "",
@@ -27,6 +29,7 @@ export function CourseEditPage() {
     descriptionAr: "",
     descriptionEn: "",
     categoryId: "",
+    instructorId: "",
     level: "",
     price: "",
     currency: "",
@@ -44,6 +47,7 @@ export function CourseEditPage() {
   useEffect(() => {
     if (id) {
       loadCategories();
+      loadInstructors();
       loadCourse();
     }
   }, [id]);
@@ -54,6 +58,15 @@ export function CourseEditPage() {
       setCategories(response.items || []);
     } catch (err) {
       console.error("Error loading categories:", err);
+    }
+  };
+
+  const loadInstructors = async () => {
+    try {
+      const response = await instructorService.getAll({ pageSize: 100 });
+      setInstructors(response.items || []);
+    } catch (err) {
+      console.error("Error loading instructors:", err);
     }
   };
 
@@ -72,6 +85,7 @@ export function CourseEditPage() {
         descriptionAr: course.descriptionAr || "",
         descriptionEn: course.descriptionEn || "",
         categoryId: course.categoryId || "",
+        instructorId: course.instructorId || "",
         level: course.level?.toString() || "",
         price: course.price?.toString() || "",
         currency: course.currency || "",
@@ -109,6 +123,10 @@ export function CourseEditPage() {
 
     if (!formData.categoryId) {
       newErrors.categoryId = "الفئة مطلوبة";
+    }
+
+    if (!formData.instructorId) {
+      newErrors.instructorId = "المدرّس مطلوب";
     }
 
     if (!formData.level) {
@@ -166,6 +184,7 @@ export function CourseEditPage() {
         descriptionAr: formData.descriptionAr || "",
         descriptionEn: formData.descriptionEn || "",
         categoryId: formData.categoryId,
+        instructorId: formData.instructorId,
         level: parseInt(formData.level),
         price: formData.price ? parseFloat(formData.price) : 0,
         currency: formData.currency,
@@ -294,6 +313,21 @@ export function CourseEditPage() {
                 error={errors.categoryId}
                 required
               />
+
+              <div>
+                <SelectInput
+                  label="المدرّس"
+                  name="instructorId"
+                  value={formData.instructorId}
+                  onChange={handleChange}
+                  options={instructors.map((i) => ({ value: i.id, label: i.fullName }))}
+                  error={errors.instructorId}
+                  required
+                />
+                <p className="text-xs text-amber-600 -mt-3">
+                  ملاحظة: هذا الاختيار غير مفعّل من طرف الخادم حاليًا — لن يتغيّر مدرّس الدورة الفعلي عند الحفظ
+                </p>
+              </div>
 
               <SelectInput
                 label="المستوى"

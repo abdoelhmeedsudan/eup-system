@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { courseService } from "../../services/courseService";
 import { courseCategoryService, type CourseCategory } from "../../services/courseCategoryService";
+import { instructorService, type Instructor } from "../../services/instructorService";
 import { fileAttachmentService } from "../../services/fileAttachmentService";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
@@ -18,6 +19,7 @@ const URL_PATTERN = /^https?:\/\/.+/i;
 export function CourseCreatePage() {
   const navigate = useNavigate();
   const [categories, setCategories] = useState<CourseCategory[]>([]);
+  const [instructors, setInstructors] = useState<Instructor[]>([]);
   const [formData, setFormData] = useState({
     titleAr: "",
     titleEn: "",
@@ -26,6 +28,7 @@ export function CourseCreatePage() {
     descriptionAr: "",
     descriptionEn: "",
     categoryId: "",
+    instructorId: "",
     level: "",
     price: "",
     currency: "",
@@ -41,6 +44,7 @@ export function CourseCreatePage() {
 
   useEffect(() => {
     loadCategories();
+    loadInstructors();
   }, []);
 
   const loadCategories = async () => {
@@ -49,6 +53,15 @@ export function CourseCreatePage() {
       setCategories(response.items || []);
     } catch (err) {
       console.error("Error loading categories:", err);
+    }
+  };
+
+  const loadInstructors = async () => {
+    try {
+      const response = await instructorService.getAll({ pageSize: 100 });
+      setInstructors(response.items || []);
+    } catch (err) {
+      console.error("Error loading instructors:", err);
     }
   };
 
@@ -74,6 +87,10 @@ export function CourseCreatePage() {
 
     if (!formData.categoryId) {
       newErrors.categoryId = "الفئة مطلوبة";
+    }
+
+    if (!formData.instructorId) {
+      newErrors.instructorId = "المدرّس مطلوب";
     }
 
     if (!formData.level) {
@@ -129,6 +146,7 @@ export function CourseCreatePage() {
         descriptionAr: formData.descriptionAr || "",
         descriptionEn: formData.descriptionEn || "",
         categoryId: formData.categoryId,
+        instructorId: formData.instructorId,
         level: parseInt(formData.level),
         price: formData.price ? parseFloat(formData.price) : 0,
         currency: formData.currency,
@@ -269,6 +287,21 @@ export function CourseCreatePage() {
                 error={errors.categoryId}
                 required
               />
+
+              <div>
+                <SelectInput
+                  label="المدرّس"
+                  name="instructorId"
+                  value={formData.instructorId}
+                  onChange={handleChange}
+                  options={instructors.map((i) => ({ value: i.id, label: i.fullName }))}
+                  error={errors.instructorId}
+                  required
+                />
+                <p className="text-xs text-amber-600 -mt-3">
+                  ملاحظة: هذا الاختيار غير مفعّل من طرف الخادم حاليًا — تُنشأ الدورة دائمًا باسم المستخدم المسجّل دخوله
+                </p>
+              </div>
 
               <SelectInput
                 label="المستوى"

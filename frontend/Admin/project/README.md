@@ -17,7 +17,7 @@ npm run lint
 | Area | List | Create | Edit | Details | Delete |
 |---|---|---|---|---|---|
 | Course Categories | ✅ search + pagination | ✅ | ✅ | ✅ | ✅ confirm dialog |
-| Courses | ✅ search/category/status/level filters + pagination | ✅ incl. cover image upload | ✅ incl. cover image upload | ✅ | ✅ confirm dialog |
+| Courses | ✅ search/category/status/level filters + pagination | ✅ incl. cover image upload + Instructor dropdown (UI-only, see gap §3) | ✅ incl. cover image upload + Instructor dropdown (UI-only, see gap §3) | ✅ | ✅ confirm dialog |
 | Course Sections | ✅ filter by course + pagination | ✅ | ✅ | ✅ | ✅ confirm dialog |
 | Course Lessons | ✅ filter by section/contentType + pagination | ✅ dynamic form by contentType, incl. file upload | ✅ dynamic form by contentType, incl. file upload | ✅ | ✅ confirm dialog |
 | Coupons | ✅ search + isActive filter + pagination | ✅ | ✅ | ✅ | ✅ confirm dialog |
@@ -93,13 +93,17 @@ While tracing (A), found that `CourseController.Put`, `CourseCategoryController.
 ### 2. No general Users search/list API — still open, but no longer blocking anything in the UI
 `POST /api/Admin/assign-instructor` (promoting an *existing* arbitrary user, e.g. a Student, to Instructor by ID) still has no way to search/list users to find that ID — but the screen that needed it (`AssignInstructorPage`) was removed in favor of the Instructors screens below, so this gap no longer blocks any current UI. A full `Instructor` CRUD API was added instead (`GET/POST/DELETE /api/Instructor`, `GET/PUT /api/Instructor/{id}`, all `[Authorize(Roles="Admin")]`), which covers creating/listing/deleting instructor accounts directly without needing to search the general user pool. If promoting an existing student to Instructor is still wanted as a feature, this gap would need to be revisited then.
 
-### 3. `instructorId` is a dead field on `Course` POST/PUT — the value is discarded either way
+### 3. `instructorId` is a dead field on `Course` POST/PUT — the value is discarded either way, UI shows it anyway (deliberate, per explicit request)
 
-Separately from the required-field bug fixed in §A above: even once a value reaches the handler, `CreateCourseDto`/`UpdateCourseDto`'s `instructorId` has no effect on the client's behalf, confirmed directly in the backend source:
-- `CreateCourseCommandHandler.cs:41-43` unconditionally overwrites it with `_currentUserService.GetUserId()` regardless of what the body sent.
+Even once a value reaches the handler, `CreateCourseDto`/`UpdateCourseDto`'s `instructorId` has no effect, confirmed directly in the backend source (unchanged as of 2026-08-24):
+- `CreateCourseCommandHandler.cs:41-43` unconditionally overwrites it with `_currentUserService.GetUserId()` (the logged-in Admin, not any real instructor) regardless of what the body sent.
 - `UpdateCourseCommandHandler.cs:58-73` copies every other field from the request individually but never assigns `InstructorId` at all — it cannot be changed via update.
 
-The Course Create/Edit screens deliberately do **not** show this field as editable UI, per the original build plan's rule against it (a placeholder value is sent on the wire only to satisfy validation — see §A).
+Practically, this means **every course created through this Admin panel is currently "owned" by the Admin's own account**, not a real instructor — since `CourseAuthorizationHelper.EnsureCanManageCourseAsync` lets Admins manage any course but restricts Instructors to only their own (`InstructorId == their own id`), this is architecturally the kind of thing an Admin would legitimately want to control.
+
+**Current state**: the Course Create/Edit screens *do* show an Instructor dropdown (sourced from `GET /api/Instructor`, required) — this was added on explicit request, after being told the selection currently has no effect on save. Both forms carry a visible amber note next to the field saying so. `courseService.ts` sends whatever is selected; the backend just ignores it.
+
+**To make the selection actually work**, `CreateCourseCommandHandler`/`UpdateCourseCommandHandler` would need to read `InstructorId` from the request body when the caller is Admin (and keep forcing it to the caller's own id when they're an Instructor, to preserve the existing ownership rule). This was proposed and explicitly declined in favor of the UI-only version — revisit if the dropdown should actually do something.
 
 ### 4. Coupon `maxUsageCount` / `minPurchaseAmount` discrepancy
 The build plan said these fields aren't supported by the API and instructed not to add them to the form. The live schema now shows `CreateCouponDto`/`UpdateCouponDto` **do** accept optional `maxUsageCount` and `minPurchaseAmount` (`usageCount` is still absent, presumably server-computed). The form was left as originally specified — this is a decision for you, not a bug: add the fields, or confirm they should stay hidden.

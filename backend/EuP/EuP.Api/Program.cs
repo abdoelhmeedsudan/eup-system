@@ -1,4 +1,5 @@
 ﻿using EuP.Application.Features.CourseCategoryFeature.Queries.Query;
+using EuP.Application.Helper;
 using EuP.Infrastructure.Extension;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -28,6 +29,7 @@ builder.Services.AddSwaggerOpenAPI();
 builder.Services.AddEmailServices(builder.Configuration);
 builder.Services.AddFileSetting(builder.Configuration);
 builder.Services.AddCurrentUserService();
+builder.Services.AddHostedService<StartupTaskService>();
 
 // CORS
 builder.Services.AddCors(options =>
