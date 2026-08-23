@@ -1,13 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { courseLessonService } from "../../services/courseLessonService";
-import { courseSectionService } from "../../services/courseSectionService";
+import { courseSectionService, type CourseSection } from "../../services/courseSectionService";
+import { fileAttachmentService } from "../../services/fileAttachmentService";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { TextareaInput } from "../../components/common/TextareaInput";
+import { FileUpload } from "../../components/common/FileUpload";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { getLessonContentTypeOptions } from "../../utils/enums";
+import { ApiError } from "../../utils/apiError";
+import { modelErrorsToFieldErrors } from "../../utils/formErrors";
 
 const initialFormData = {
   sectionId: "",
@@ -37,7 +41,7 @@ function buildLessonDto(formData: typeof initialFormData) {
   };
 }
 
-function validateLessonForm(formData: typeof initialFormData) {
+function validateLessonForm(formData: typeof initialFormData, hasFileForUpload: boolean) {
   const newErrors: Record<string, string> = {};
   const contentType = parseInt(formData.contentType);
 
@@ -65,9 +69,15 @@ function validateLessonForm(formData: typeof initialFormData) {
     newErrors.order = "الترتيب يجب أن يكون رقماً";
   }
 
-  if (contentType === 1 || contentType === 3 || contentType === 4) {
+  if (contentType === 1 || contentType === 4) {
     if (!formData.contentUrl.trim()) {
       newErrors.contentUrl = "رابط المحتوى مطلوب";
+    }
+  }
+
+  if (contentType === 3) {
+    if (!formData.contentUrl.trim() && !hasFileForUpload) {
+      newErrors.contentUrl = "الملف مطلوب";
     }
   }
 
@@ -83,12 +93,15 @@ function validateLessonForm(formData: typeof initialFormData) {
   return newErrors;
 }
 
-function renderContentFields(
-  contentType: string,
-  formData: typeof initialFormData,
-  handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void,
-  errors: Record<string, string>
-) {
+interface ContentFieldsProps {
+  contentType: string;
+  formData: typeof initialFormData;
+  handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
+  errors: Record<string, string>;
+  onFileSelected: (file: File | null) => void;
+}
+
+function renderContentFields({ contentType, formData, handleChange, errors, onFileSelected }: ContentFieldsProps) {
   const type = parseInt(contentType);
 
   if (type === 1) {
@@ -132,14 +145,14 @@ function renderContentFields(
 
   if (type === 3) {
     return (
-      <FormInput
-        label="رابط الملف"
-        name="contentUrl"
-        value={formData.contentUrl}
-        onChange={handleChange}
+      <FileUpload
+        label="ملف الدرس"
+        accept="*/*"
+        maxSizeMB={50}
+        hint="يُرفع الملف بعد حفظ الدرس"
         error={errors.contentUrl}
-        required
-        placeholder="https://... (الرفع الفعلي عبر FileAttachment لاحقاً)"
+        onFileSelected={onFileSelected}
+        onClear={() => onFileSelected(null)}
       />
     );
   }
@@ -163,8 +176,9 @@ function renderContentFields(
 
 export function CourseLessonCreatePage() {
   const navigate = useNavigate();
-  const [sections, setSections] = useState<any[]>([]);
+  const [sections, setSections] = useState<CourseSection[]>([]);
   const [formData, setFormData] = useState(initialFormData);
+  const [contentFile, setContentFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -201,7 +215,7 @@ export function CourseLessonCreatePage() {
     setError("");
     setSuccess("");
 
-    const newErrors = validateLessonForm(formData);
+    const newErrors = validateLessonForm(formData, !!contentFile);
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {
       setError("يرجى تصحيح الأخطاء في النموذج");
@@ -211,13 +225,32 @@ export function CourseLessonCreatePage() {
     setLoading(true);
 
     try {
-      await courseLessonService.create(buildLessonDto(formData));
+      const created = await courseLessonService.create(buildLessonDto(formData));
+
+      if (contentFile) {
+        try {
+          const uploaded = await fileAttachmentService.upload(created.id, [contentFile]);
+          const contentUrl = uploaded[0]?.fileUrl;
+          if (contentUrl) {
+            await courseLessonService.update(created.id, { ...buildLessonDto(formData), contentUrl });
+          }
+        } catch (uploadErr) {
+          console.error("Error uploading lesson file:", uploadErr);
+          setError("تم إنشاء الدرس، لكن فشل رفع الملف. يمكنك رفعه لاحقاً من صفحة التعديل.");
+          setTimeout(() => navigate("/course-lessons"), 2000);
+          return;
+        }
+      }
+
       setSuccess("تم إنشاء الدرس بنجاح!");
       setTimeout(() => {
         navigate("/course-lessons");
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء إنشاء الدرس");
+    } catch (err) {
+      if (err instanceof ApiError && err.modelErrors) {
+        setErrors((prev) => ({ ...prev, ...modelErrorsToFieldErrors(err.modelErrors) }));
+      }
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء إنشاء الدرس");
     } finally {
       setLoading(false);
     }
@@ -321,7 +354,13 @@ export function CourseLessonCreatePage() {
           {formData.contentType && (
             <div className="bg-slate-50 p-4 rounded-lg mb-6">
               <h2 className="text-lg font-semibold text-slate-800 mb-4">محتوى الدرس</h2>
-              {renderContentFields(formData.contentType, formData, handleChange, errors)}
+              {renderContentFields({
+                contentType: formData.contentType,
+                formData,
+                handleChange,
+                errors,
+                onFileSelected: setContentFile,
+              })}
             </div>
           )}
 

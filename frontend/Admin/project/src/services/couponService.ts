@@ -1,13 +1,5 @@
-import apiClient from "./apiClient";
-
-interface CouponResponse {
-  httpStatusCode: number;
-  succeeded: boolean;
-  message: string | null;
-  errors: string[] | null;
-  modelErrors: any;
-  data: Coupon | Coupon[];
-}
+import { api } from "./apiClient";
+import type { ApiEnvelope } from "../types/api";
 
 interface Coupon {
   id: string;
@@ -31,11 +23,6 @@ export interface CouponDTO {
   isActive: boolean;
 }
 
-function extractErrorMessage(err: any, fallback: string): string {
-  if (err instanceof Error) return err.message;
-  return err?.errors?.join(", ") || err?.message || fallback;
-}
-
 export const couponService = {
   getAll: async (params?: {
     searchTerm?: string;
@@ -43,7 +30,7 @@ export const couponService = {
     pageNumber?: number;
     pageSize?: number;
   }): Promise<CouponListResult> => {
-    const response = await apiClient.get<CouponResponse>("/Coupon", { params }) as any;
+    const response = await api.get<ApiEnvelope<Coupon[]>>("/Coupon", { params });
     if (response.succeeded && response.data) {
       const items = Array.isArray(response.data) ? response.data : [];
       return { items, totalCount: items.length };
@@ -52,45 +39,36 @@ export const couponService = {
   },
 
   getById: async (id: string): Promise<Coupon> => {
-    const response = await apiClient.get<CouponResponse>(`/Coupon/${id}`) as any;
+    const response = await api.get<ApiEnvelope<Coupon>>(`/Coupon/${id}`);
     if (response.succeeded && response.data) {
-      return response.data as Coupon;
+      return response.data;
     }
     throw new Error(response.message || "حدث خطأ أثناء تحميل البيانات");
   },
 
   create: async (data: CouponDTO): Promise<Coupon> => {
-    try {
-      const response = await apiClient.post<CouponResponse>("/Coupon", data) as any;
-      if (response.succeeded && response.data) {
-        return response.data as Coupon;
-      }
-      throw new Error(extractErrorMessage(response, "حدث خطأ أثناء الإنشاء"));
-    } catch (err: any) {
-      throw new Error(extractErrorMessage(err, "حدث خطأ أثناء الإنشاء"));
+    const response = await api.post<ApiEnvelope<Coupon>>("/Coupon", data);
+    if (response.succeeded && response.data) {
+      return response.data;
     }
+    const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء الإنشاء";
+    throw new Error(errorMessage);
   },
 
   update: async (id: string, data: CouponDTO): Promise<Coupon> => {
-    try {
-      const response = await apiClient.put<CouponResponse>(`/Coupon/${id}`, data) as any;
-      if (response.succeeded && response.data) {
-        return response.data as Coupon;
-      }
-      throw new Error(extractErrorMessage(response, "حدث خطأ أثناء التحديث"));
-    } catch (err: any) {
-      throw new Error(extractErrorMessage(err, "حدث خطأ أثناء التحديث"));
+    const response = await api.put<ApiEnvelope<Coupon>>(`/Coupon/${id}`, data);
+    if (response.succeeded && response.data) {
+      return response.data;
     }
+    const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء التحديث";
+    throw new Error(errorMessage);
   },
 
   delete: async (id: string): Promise<void> => {
-    try {
-      const response = await apiClient.delete<CouponResponse>(`/Coupon/${id}`) as any;
-      if (!response.succeeded) {
-        throw new Error(extractErrorMessage(response, "حدث خطأ أثناء الحذف"));
-      }
-    } catch (err: any) {
-      throw new Error(extractErrorMessage(err, "حدث خطأ أثناء الحذف"));
+    const response = await api.delete<ApiEnvelope<null>>(`/Coupon/${id}`);
+    if (!response.succeeded) {
+      const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء الحذف";
+      throw new Error(errorMessage);
     }
   },
 };

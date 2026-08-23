@@ -1,19 +1,24 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { courseService } from "../../services/courseService";
-import { courseCategoryService } from "../../services/courseCategoryService";
+import { courseCategoryService, type CourseCategory } from "../../services/courseCategoryService";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { TextareaInput } from "../../components/common/TextareaInput";
+import { FileUpload } from "../../components/common/FileUpload";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { Loader } from "../../components/common/Loader";
 import { getCourseLevelOptions, getCourseStatusOptions } from "../../utils/enums";
+import { ApiError } from "../../utils/apiError";
+import { modelErrorsToFieldErrors } from "../../utils/formErrors";
+
+const URL_PATTERN = /^https?:\/\/.+/i;
 
 export function CourseEditPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<CourseCategory[]>([]);
   const [formData, setFormData] = useState({
     titleAr: "",
     titleEn: "",
@@ -29,7 +34,6 @@ export function CourseEditPage() {
     promoVideoUrl: "",
     estimatedDurationMinutes: "",
     status: "",
-    instructorId: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -55,7 +59,7 @@ export function CourseEditPage() {
 
   const loadCourse = async () => {
     if (!id) return;
-    
+
     setLoading(true);
     setError("");
     try {
@@ -75,10 +79,9 @@ export function CourseEditPage() {
         promoVideoUrl: course.promoVideoUrl || "",
         estimatedDurationMinutes: course.estimatedDurationMinutes?.toString() || "",
         status: course.status?.toString() || "",
-        instructorId: course.instructorId || "",
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الدورة");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الدورة");
     } finally {
       setLoading(false);
     }
@@ -116,6 +119,26 @@ export function CourseEditPage() {
       newErrors.status = "الحالة مطلوبة";
     }
 
+    if (!formData.currency.trim()) {
+      newErrors.currency = "العملة مطلوبة";
+    }
+
+    if (formData.price === "" || isNaN(Number(formData.price))) {
+      newErrors.price = "السعر يجب أن يكون رقماً";
+    } else if (Number(formData.price) < 0) {
+      newErrors.price = "السعر يجب ألا يكون سالباً";
+    }
+
+    if (formData.estimatedDurationMinutes && isNaN(Number(formData.estimatedDurationMinutes))) {
+      newErrors.estimatedDurationMinutes = "المدة يجب أن تكون رقماً";
+    } else if (Number(formData.estimatedDurationMinutes) < 0) {
+      newErrors.estimatedDurationMinutes = "المدة يجب ألا تكون سالبة";
+    }
+
+    if (formData.promoVideoUrl.trim() && !URL_PATTERN.test(formData.promoVideoUrl.trim())) {
+      newErrors.promoVideoUrl = "الرابط غير صالح";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -145,12 +168,11 @@ export function CourseEditPage() {
         categoryId: formData.categoryId,
         level: parseInt(formData.level),
         price: formData.price ? parseFloat(formData.price) : 0,
-        currency: formData.currency || "",
+        currency: formData.currency,
         coverImageUrl: formData.coverImageUrl || "",
         promoVideoUrl: formData.promoVideoUrl || "",
         estimatedDurationMinutes: formData.estimatedDurationMinutes ? parseInt(formData.estimatedDurationMinutes) : 0,
         status: parseInt(formData.status),
-        instructorId: formData.instructorId || "",
       };
 
       await courseService.update(id, dataToSend);
@@ -158,8 +180,11 @@ export function CourseEditPage() {
       setTimeout(() => {
         navigate("/courses");
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحديث الدورة");
+    } catch (err) {
+      if (err instanceof ApiError && err.modelErrors) {
+        setErrors((prev) => ({ ...prev, ...modelErrorsToFieldErrors(err.modelErrors) }));
+      }
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحديث الدورة");
     } finally {
       setSaving(false);
     }
@@ -184,7 +209,7 @@ export function CourseEditPage() {
           {/* Basic Information */}
           <div className="bg-slate-50 p-4 rounded-lg mb-6">
             <h2 className="text-lg font-semibold text-slate-800 mb-4">المعلومات الأساسية</h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormInput
                 label="العنوان (عربي)"
@@ -228,58 +253,10 @@ export function CourseEditPage() {
             </div>
           </div>
 
-          {/* Category and Settings */}
-          <div className="bg-slate-50 p-4 rounded-lg mb-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">الفئة والإعدادات</h2>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <SelectInput
-                label="الفئة"
-                name="categoryId"
-                value={formData.categoryId}
-                onChange={handleChange}
-                options={categories.map((cat) => ({ value: cat.id, label: cat.nameAr }))}
-                error={errors.categoryId}
-                required
-              />
-
-              <SelectInput
-                label="المستوى"
-                name="level"
-                value={formData.level}
-                onChange={handleChange}
-                options={getCourseLevelOptions()}
-                error={errors.level}
-                required
-              />
-
-              <SelectInput
-                label="الحالة"
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                options={getCourseStatusOptions()}
-                error={errors.status}
-                required
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-              <FormInput
-                label="معرف المدرب"
-                name="instructorId"
-                value={formData.instructorId}
-                onChange={handleChange}
-                error={errors.instructorId}
-                placeholder="معرف المدرب (اختياري)"
-              />
-            </div>
-          </div>
-
           {/* Description */}
           <div className="bg-slate-50 p-4 rounded-lg mb-6">
             <h2 className="text-lg font-semibold text-slate-800 mb-4">الوصف</h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TextareaInput
                 label="الوصف (عربي)"
@@ -303,29 +280,29 @@ export function CourseEditPage() {
             </div>
           </div>
 
-          {/* Pricing and Media */}
+          {/* Course Information */}
           <div className="bg-slate-50 p-4 rounded-lg mb-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">السعر والوسائط</h2>
-            
+            <h2 className="text-lg font-semibold text-slate-800 mb-4">معلومات الدورة</h2>
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <FormInput
-                label="السعر"
-                name="price"
-                type="number"
-                step="0.01"
-                value={formData.price}
+              <SelectInput
+                label="الفئة"
+                name="categoryId"
+                value={formData.categoryId}
                 onChange={handleChange}
-                error={errors.price}
-                placeholder="السعر"
+                options={categories.map((cat) => ({ value: cat.id, label: cat.nameAr }))}
+                error={errors.categoryId}
+                required
               />
 
-              <FormInput
-                label="العملة"
-                name="currency"
-                value={formData.currency}
+              <SelectInput
+                label="المستوى"
+                name="level"
+                value={formData.level}
                 onChange={handleChange}
-                error={errors.currency}
-                placeholder="مثل: SAR, USD"
+                options={getCourseLevelOptions()}
+                error={errors.level}
+                required
               />
 
               <FormInput
@@ -341,13 +318,42 @@ export function CourseEditPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
               <FormInput
-                label="رابط صورة الغلاف"
-                name="coverImageUrl"
-                type="url"
-                value={formData.coverImageUrl}
+                label="السعر"
+                name="price"
+                type="number"
+                step="0.01"
+                value={formData.price}
                 onChange={handleChange}
-                error={errors.coverImageUrl}
-                placeholder="https://example.com/image.jpg"
+                error={errors.price}
+                required
+                placeholder="السعر"
+              />
+
+              <FormInput
+                label="العملة"
+                name="currency"
+                value={formData.currency}
+                onChange={handleChange}
+                error={errors.currency}
+                required
+                placeholder="مثل: SAR, USD"
+              />
+            </div>
+          </div>
+
+          {/* Publishing */}
+          <div className="bg-slate-50 p-4 rounded-lg mb-6">
+            <h2 className="text-lg font-semibold text-slate-800 mb-4">النشر</h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <SelectInput
+                label="الحالة"
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                options={getCourseStatusOptions()}
+                error={errors.status}
+                required
               />
 
               <FormInput
@@ -360,6 +366,21 @@ export function CourseEditPage() {
                 placeholder="https://example.com/video.mp4"
               />
             </div>
+          </div>
+
+          {/* Cover Image */}
+          <div className="bg-slate-50 p-4 rounded-lg mb-6">
+            <h2 className="text-lg font-semibold text-slate-800 mb-4">صورة الغلاف</h2>
+            <FileUpload
+              isImage
+              accept="image/*"
+              maxSizeMB={5}
+              hint="JPG, PNG أو GIF بحد أقصى 5 ميجابايت"
+              refId={id}
+              value={formData.coverImageUrl}
+              onUploaded={(url) => setFormData((prev) => ({ ...prev, coverImageUrl: url }))}
+              onClear={() => setFormData((prev) => ({ ...prev, coverImageUrl: "" }))}
+            />
           </div>
 
           <div className="flex gap-4 pt-6 border-t border-slate-200">

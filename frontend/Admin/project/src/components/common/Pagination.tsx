@@ -1,3 +1,16 @@
+export const DEFAULT_PAGE_SIZE = 10;
+export const MAX_PAGE_SIZE = 50;
+
+interface PaginationProps {
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  totalItems: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  pageSizeOptions?: number[];
+}
+
 export function Pagination({
   currentPage,
   totalPages,
@@ -5,8 +18,8 @@ export function Pagination({
   totalItems,
   onPageChange,
   onPageSizeChange,
-  pageSizeOptions = [10, 20, 50, 100],
-}: any) {
+  pageSizeOptions = [10, 20, 50],
+}: PaginationProps) {
   const handlePrevious = () => {
     if (currentPage > 1) {
       onPageChange(currentPage - 1);
@@ -19,6 +32,10 @@ export function Pagination({
     }
   };
 
+  const handlePageSizeChange = (size: number) => {
+    onPageSizeChange(Math.min(size, MAX_PAGE_SIZE));
+  };
+
   return (
     <div className="flex items-center justify-between mt-4 px-4 py-3 bg-white border border-slate-200 rounded-lg">
       <div className="flex items-center gap-4">
@@ -26,10 +43,10 @@ export function Pagination({
           عرض
           <select
             value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            onChange={(e) => handlePageSizeChange(Number(e.target.value))}
             className="mx-2 px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            {pageSizeOptions.map((size: number) => (
+            {pageSizeOptions.map((size) => (
               <option key={size} value={size}>
                 {size}
               </option>

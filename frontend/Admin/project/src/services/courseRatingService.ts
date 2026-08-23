@@ -1,13 +1,5 @@
-import apiClient from "./apiClient";
-
-interface CourseRatingResponse {
-  httpStatusCode: number;
-  succeeded: boolean;
-  message: string | null;
-  errors: string[] | null;
-  modelErrors: any;
-  data: CourseRatingListResponse;
-}
+import { api } from "./apiClient";
+import type { ApiEnvelope, PagedList } from "../types/api";
 
 interface CourseRating {
   id: string;
@@ -19,16 +11,6 @@ interface CourseRating {
   createdOn: string;
 }
 
-interface CourseRatingListResponse {
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
-  totalCount: number;
-  hasPrevious: boolean;
-  hasNext: boolean;
-  items: CourseRating[];
-}
-
 export const courseRatingService = {
   getByCourseId: async (
     courseId: string,
@@ -36,14 +18,13 @@ export const courseRatingService = {
       pageNumber?: number;
       pageSize?: number;
     }
-  ): Promise<CourseRatingListResponse> => {
-    const response = await apiClient.get<CourseRatingResponse>(
-      `/CourseRating/course/${courseId}`,
-      { params }
-    ) as any;
+  ): Promise<PagedList<CourseRating>> => {
+    const response = await api.get<ApiEnvelope<PagedList<CourseRating>>>(`/CourseRating/course/${courseId}`, {
+      params,
+    });
 
     if (response.succeeded && response.data) {
-      return response.data as CourseRatingListResponse;
+      return response.data;
     }
     throw new Error(response.message || "حدث خطأ أثناء تحميل التقييمات");
   },

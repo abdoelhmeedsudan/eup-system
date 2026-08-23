@@ -1,3 +1,12 @@
+interface FormInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange"> {
+  label?: string;
+  name: string;
+  value: string | number;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  error?: string;
+  required?: boolean;
+}
+
 export function FormInput({
   label,
   name,
@@ -9,7 +18,7 @@ export function FormInput({
   placeholder,
   disabled = false,
   ...props
-}: any) {
+}: FormInputProps) {
   return (
     <div className="mb-4">
       {label && (

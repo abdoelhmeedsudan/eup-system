@@ -62,7 +62,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(userData);
   }, []);
 
-  const signUp = useCallback(async (_email: string, _password: string, _fullName: string) => {
+  const signUp = useCallback(async () => {
     throw new Error('تسجيل المستخدمين الجدد غير متاح حالياً');
   }, []);
 

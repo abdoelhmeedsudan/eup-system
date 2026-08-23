@@ -1,4 +1,9 @@
-export function ErrorAlert({ message, onClose }: any) {
+interface ErrorAlertProps {
+  message?: string;
+  onClose?: () => void;
+}
+
+export function ErrorAlert({ message, onClose }: ErrorAlertProps) {
   if (!message) return null;
 
   return (

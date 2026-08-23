@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { courseSectionService } from "../../services/courseSectionService";
+import { courseSectionService, type CourseSection } from "../../services/courseSectionService";
 import { courseService } from "../../services/courseService";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { Loader } from "../../components/common/Loader";
@@ -8,7 +8,7 @@ import { Loader } from "../../components/common/Loader";
 export function CourseSectionDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [section, setSection] = useState<any>(null);
+  const [section, setSection] = useState<CourseSection | null>(null);
   const [courseTitle, setCourseTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -36,8 +36,8 @@ export function CourseSectionDetailsPage() {
           setCourseTitle(data.courseId);
         }
       }
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل القسم");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل القسم");
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { couponService } from "../../services/couponService";
+import { couponService, type Coupon } from "../../services/couponService";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { Loader } from "../../components/common/Loader";
 import { DiscountType } from "../../utils/enums";
@@ -17,7 +17,7 @@ function formatExpireOn(value: string | null) {
 export function CouponDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [coupon, setCoupon] = useState<any>(null);
+  const [coupon, setCoupon] = useState<Coupon | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -35,8 +35,8 @@ export function CouponDetailsPage() {
     try {
       const data = await couponService.getById(id);
       setCoupon(data);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الكوبون");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الكوبون");
     } finally {
       setLoading(false);
     }

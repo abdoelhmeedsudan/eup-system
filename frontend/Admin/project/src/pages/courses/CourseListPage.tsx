@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { courseService } from "../../services/courseService";
-import { courseCategoryService } from "../../services/courseCategoryService";
-import { DataTable } from "../../components/common/DataTable";
+import { RefreshCw } from "lucide-react";
+import { courseService, type Course } from "../../services/courseService";
+import { courseCategoryService, type CourseCategory } from "../../services/courseCategoryService";
+import { DataTable, type DataTableColumn } from "../../components/common/DataTable";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { Pagination } from "../../components/common/Pagination";
@@ -13,11 +14,14 @@ import { getCourseLevelOptions, getCourseStatusOptions, CourseStatus } from "../
 
 export function CourseListPage() {
   const navigate = useNavigate();
-  const [courses, setCourses] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [categories, setCategories] = useState<CourseCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, course: null as any });
+  const [deleteDialog, setDeleteDialog] = useState<{ isOpen: boolean; course: Course | null }>({
+    isOpen: false,
+    course: null,
+  });
 
   // Filters & Pagination
   const [filters, setFilters] = useState({
@@ -53,26 +57,33 @@ export function CourseListPage() {
     setLoading(true);
     setError("");
     try {
-      const params: any = {
+      const params: {
+        pageNumber: number;
+        pageSize: number;
+        searchTerm?: string;
+        categoryId?: string;
+        status?: number;
+        level?: number;
+      } = {
         pageNumber: filters.pageNumber,
         pageSize: filters.pageSize,
       };
-      
+
       if (filters.searchTerm) params.searchTerm = filters.searchTerm;
       if (filters.categoryId) params.categoryId = filters.categoryId;
       if (filters.status) params.status = parseInt(filters.status);
       if (filters.level) params.level = parseInt(filters.level);
 
       const response = await courseService.getAll(params);
-      
+
       setCourses(response.items || []);
       setPagination({
         currentPage: response.currentPage,
         totalPages: response.totalPages,
         totalItems: response.totalCount,
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الدورات");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الدورات");
     } finally {
       setLoading(false);
     }
@@ -97,40 +108,90 @@ export function CourseListPage() {
       await courseService.delete(deleteDialog.course.id);
       setDeleteDialog({ isOpen: false, course: null });
       loadCourses();
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء حذف الدورة");
+    } catch (err) {
+      setDeleteDialog({ isOpen: false, course: null });
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء حذف الدورة");
     }
   };
 
-  const columns = [
-    { key: "titleAr", label: "العنوان (عربي)" },
-    { key: "titleEn", label: "العنوان (إنجليزي)" },
+  const categoryNameById = new Map(categories.map((cat) => [cat.id, cat.nameAr]));
+
+  const statusBadgeClasses: Record<number, string> = {
+    1: "bg-slate-100 text-slate-700",
+    2: "bg-green-100 text-green-700",
+    3: "bg-red-100 text-red-700",
+  };
+
+  const columns: DataTableColumn<Course>[] = [
+    { key: "titleAr", label: "العنوان" },
     {
-      key: "status",
-      label: "الحالة",
-      render: (value: number) => CourseStatus[value] || value,
+      key: "categoryId",
+      label: "الفئة",
+      render: (value) => categoryNameById.get(value as string) || "-",
     },
     {
       key: "level",
       label: "المستوى",
-      render: (value: number) => {
-        const levels: Record<number, string> = { 1: "مبتدئ", 2: "متوسط", 3: "متقدم" };
-        return levels[value] || value;
+      render: (value) => getCourseLevelOptions().find((o) => o.value === value)?.label || (value as number),
+    },
+    {
+      key: "price",
+      label: "السعر",
+      render: (value, row) => `${value} ${row.currency || ""}`,
+    },
+    {
+      key: "estimatedDurationMinutes",
+      label: "المدة",
+      render: (value) => (value ? `${value} دقيقة` : "-"),
+    },
+    {
+      key: "status",
+      label: "الحالة",
+      render: (value) => {
+        const status = value as number;
+        return (
+          <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusBadgeClasses[status] || "bg-slate-100 text-slate-700"}`}>
+            {CourseStatus[status] || status}
+          </span>
+        );
       },
     },
-    { key: "price", label: "السعر" },
+    {
+      key: "averageRating",
+      label: "التقييم",
+      render: (value) => {
+        const rating = value as number;
+        return rating ? rating.toFixed(1) : "-";
+      },
+    },
+    {
+      key: "enrollmentsCount",
+      label: "المسجلون",
+      render: (value) => (value as number) ?? 0,
+    },
   ];
 
   return (
     <div dir="rtl">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold text-slate-800">الدورات</h1>
-        <button
-          onClick={() => navigate("/courses/create")}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-        >
-          إضافة دورة جديدة
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={loadCourses}
+            title="تحديث"
+            className="p-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition"
+          >
+            <RefreshCw className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/courses/create")}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            إضافة دورة جديدة
+          </button>
+        </div>
       </div>
 
       <ErrorAlert message={error} onClose={() => setError("")} />
@@ -184,9 +245,9 @@ export function CourseListPage() {
             columns={columns}
             data={courses}
             loading={false}
-            onView={(course: any) => navigate(`/courses/${course.id}`)}
-            onEdit={(course: any) => navigate(`/courses/${course.id}/edit`)}
-            onDelete={(course: any) => setDeleteDialog({ isOpen: true, course })}
+            onView={(course) => navigate(`/courses/${course.id}`)}
+            onEdit={(course) => navigate(`/courses/${course.id}/edit`)}
+            onDelete={(course) => setDeleteDialog({ isOpen: true, course })}
           />
         )}
       </div>

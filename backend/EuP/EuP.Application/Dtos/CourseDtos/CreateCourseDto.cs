@@ -18,6 +18,9 @@ namespace EuP.Application.Dtos.CourseDtos
         public string PromoVideoUrl { get; set; } = null!;
         public int EstimatedDurationMinutes { get; set; }
         public CourseStatus Status { get; set; } = CourseStatus.Draft;
-        public string InstructorId { get; set; } = null!;
+        // Not read from the client — CreateCourseCommandHandler always sets this from the
+        // authenticated user's JWT claim. Nullable so ASP.NET Core's implicit non-nullable-reference-type
+        // [Required] validation doesn't reject requests that (correctly) omit it.
+        public string? InstructorId { get; set; }
     }
 }

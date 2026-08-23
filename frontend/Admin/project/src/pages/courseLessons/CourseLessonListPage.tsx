@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { courseLessonService } from "../../services/courseLessonService";
-import { courseSectionService } from "../../services/courseSectionService";
-import { DataTable } from "../../components/common/DataTable";
+import { RefreshCw } from "lucide-react";
+import { courseLessonService, type CourseLesson } from "../../services/courseLessonService";
+import { courseSectionService, type CourseSection } from "../../services/courseSectionService";
+import { DataTable, type DataTableColumn } from "../../components/common/DataTable";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { Pagination } from "../../components/common/Pagination";
@@ -13,11 +14,14 @@ import { LessonContentType, getLessonContentTypeOptions } from "../../utils/enum
 
 export function CourseLessonListPage() {
   const navigate = useNavigate();
-  const [lessons, setLessons] = useState<any[]>([]);
-  const [sections, setSections] = useState<any[]>([]);
+  const [lessons, setLessons] = useState<CourseLesson[]>([]);
+  const [sections, setSections] = useState<CourseSection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, lesson: null as any });
+  const [deleteDialog, setDeleteDialog] = useState<{ isOpen: boolean; lesson: CourseLesson | null }>({
+    isOpen: false,
+    lesson: null,
+  });
 
   const [filters, setFilters] = useState({
     searchTerm: "",
@@ -51,7 +55,13 @@ export function CourseLessonListPage() {
     setLoading(true);
     setError("");
     try {
-      const params: any = {
+      const params: {
+        pageNumber: number;
+        pageSize: number;
+        searchTerm?: string;
+        sectionId?: string;
+        contentType?: number;
+      } = {
         pageNumber: filters.pageNumber,
         pageSize: filters.pageSize,
       };
@@ -69,8 +79,8 @@ export function CourseLessonListPage() {
         totalPages: response.totalPages,
         totalItems: response.totalCount,
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الدروس");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الدروس");
     } finally {
       setLoading(false);
     }
@@ -101,29 +111,25 @@ export function CourseLessonListPage() {
         ...prev,
         totalItems: Math.max(0, prev.totalItems - 1),
       }));
-    } catch (err: any) {
+    } catch (err) {
       setDeleteDialog({ isOpen: false, lesson: null });
-      const message =
-        err?.message ||
-        err?.errors?.join(", ") ||
-        "حدث خطأ أثناء حذف الدرس";
-      setError(message);
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء حذف الدرس");
     }
   };
 
-  const columns = [
+  const columns: DataTableColumn<CourseLesson>[] = [
     { key: "order", label: "الترتيب" },
     { key: "titleAr", label: "العنوان (عربي)" },
     {
       key: "contentType",
       label: "نوع المحتوى",
-      render: (value: number) => LessonContentType[value] || value,
+      render: (value) => LessonContentType[value as number] || (value as number),
     },
     { key: "durationMinutes", label: "المدة (دقيقة)" },
     {
       key: "isFreePreview",
       label: "معاينة مجانية",
-      render: (value: boolean) => (value ? "نعم" : "لا"),
+      render: (value) => (value ? "نعم" : "لا"),
     },
   ];
 
@@ -131,12 +137,23 @@ export function CourseLessonListPage() {
     <div dir="rtl">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold text-slate-800">دروس الدورات</h1>
-        <button
-          onClick={() => navigate("/course-lessons/create")}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-        >
-          إضافة درس جديد
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={loadLessons}
+            title="تحديث"
+            className="p-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition"
+          >
+            <RefreshCw className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/course-lessons/create")}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            إضافة درس جديد
+          </button>
+        </div>
       </div>
 
       <ErrorAlert message={error} onClose={() => setError("")} />
@@ -179,9 +196,9 @@ export function CourseLessonListPage() {
             columns={columns}
             data={lessons}
             loading={false}
-            onView={(lesson: any) => navigate(`/course-lessons/${lesson.id}`)}
-            onEdit={(lesson: any) => navigate(`/course-lessons/${lesson.id}/edit`)}
-            onDelete={(lesson: any) => setDeleteDialog({ isOpen: true, lesson })}
+            onView={(lesson) => navigate(`/course-lessons/${lesson.id}`)}
+            onEdit={(lesson) => navigate(`/course-lessons/${lesson.id}/edit`)}
+            onDelete={(lesson) => setDeleteDialog({ isOpen: true, lesson })}
           />
         )}
       </div>

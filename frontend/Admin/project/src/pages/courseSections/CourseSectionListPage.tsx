@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { courseSectionService } from "../../services/courseSectionService";
-import { courseService } from "../../services/courseService";
-import { DataTable } from "../../components/common/DataTable";
+import { RefreshCw } from "lucide-react";
+import { courseSectionService, type CourseSection } from "../../services/courseSectionService";
+import { courseService, type Course } from "../../services/courseService";
+import { DataTable, type DataTableColumn } from "../../components/common/DataTable";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { Pagination } from "../../components/common/Pagination";
@@ -12,11 +13,14 @@ import { Loader } from "../../components/common/Loader";
 
 export function CourseSectionListPage() {
   const navigate = useNavigate();
-  const [sections, setSections] = useState<any[]>([]);
-  const [courses, setCourses] = useState<any[]>([]);
+  const [sections, setSections] = useState<CourseSection[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, section: null as any });
+  const [deleteDialog, setDeleteDialog] = useState<{ isOpen: boolean; section: CourseSection | null }>({
+    isOpen: false,
+    section: null,
+  });
 
   const [filters, setFilters] = useState({
     searchTerm: "",
@@ -49,7 +53,7 @@ export function CourseSectionListPage() {
     setLoading(true);
     setError("");
     try {
-      const params: any = {
+      const params: { pageNumber: number; pageSize: number; searchTerm?: string; courseId?: string } = {
         pageNumber: filters.pageNumber,
         pageSize: filters.pageSize,
       };
@@ -66,8 +70,8 @@ export function CourseSectionListPage() {
         totalPages: response.totalPages,
         totalItems: response.totalCount,
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الأقسام");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الأقسام");
     } finally {
       setLoading(false);
     }
@@ -98,13 +102,9 @@ export function CourseSectionListPage() {
         ...prev,
         totalItems: Math.max(0, prev.totalItems - 1),
       }));
-    } catch (err: any) {
+    } catch (err) {
       setDeleteDialog({ isOpen: false, section: null });
-      const message =
-        err?.message ||
-        err?.errors?.join(", ") ||
-        "حدث خطأ أثناء حذف القسم";
-      setError(message);
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء حذف القسم");
     }
   };
 
@@ -113,14 +113,14 @@ export function CourseSectionListPage() {
     return course?.titleAr || courseId;
   };
 
-  const columns = [
+  const columns: DataTableColumn<CourseSection>[] = [
     { key: "order", label: "الترتيب" },
     { key: "titleAr", label: "العنوان (عربي)" },
     { key: "titleEn", label: "العنوان (إنجليزي)" },
     {
       key: "courseId",
       label: "الدورة",
-      render: (value: string) => getCourseTitle(value),
+      render: (value) => getCourseTitle(value as string),
     },
   ];
 
@@ -128,12 +128,23 @@ export function CourseSectionListPage() {
     <div dir="rtl">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold text-slate-800">أقسام الدورات</h1>
-        <button
-          onClick={() => navigate("/course-sections/create")}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-        >
-          إضافة قسم جديد
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={loadSections}
+            title="تحديث"
+            className="p-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition"
+          >
+            <RefreshCw className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/course-sections/create")}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            إضافة قسم جديد
+          </button>
+        </div>
       </div>
 
       <ErrorAlert message={error} onClose={() => setError("")} />
@@ -167,9 +178,9 @@ export function CourseSectionListPage() {
             columns={columns}
             data={sections}
             loading={false}
-            onView={(section: any) => navigate(`/course-sections/${section.id}`)}
-            onEdit={(section: any) => navigate(`/course-sections/${section.id}/edit`)}
-            onDelete={(section: any) => setDeleteDialog({ isOpen: true, section })}
+            onView={(section) => navigate(`/course-sections/${section.id}`)}
+            onEdit={(section) => navigate(`/course-sections/${section.id}/edit`)}
+            onDelete={(section) => setDeleteDialog({ isOpen: true, section })}
           />
         )}
       </div>

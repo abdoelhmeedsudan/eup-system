@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { courseEnrollmentService } from "../../services/courseEnrollmentService";
+import { courseEnrollmentService, type CourseEnrollment } from "../../services/courseEnrollmentService";
 import { courseService } from "../../services/courseService";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
+import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { Loader } from "../../components/common/Loader";
-import { EnrollmentStatus } from "../../utils/enums";
+import { SelectInput } from "../../components/common/SelectInput";
+import { EnrollmentStatus, getEnrollmentStatusOptions } from "../../utils/enums";
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -33,10 +35,13 @@ function ProgressBar({ percent }: { percent: number }) {
 export function CourseEnrollmentDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [enrollment, setEnrollment] = useState<any>(null);
+  const [enrollment, setEnrollment] = useState<CourseEnrollment | null>(null);
   const [courseTitle, setCourseTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [statusValue, setStatusValue] = useState("");
+  const [savingStatus, setSavingStatus] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -52,6 +57,7 @@ export function CourseEnrollmentDetailsPage() {
     try {
       const data = await courseEnrollmentService.getById(id);
       setEnrollment(data);
+      setStatusValue(data.status?.toString() || "");
 
       if (data.courseId) {
         try {
@@ -61,10 +67,37 @@ export function CourseEnrollmentDetailsPage() {
           setCourseTitle(data.courseId);
         }
       }
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل التسجيل");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل التسجيل");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleStatusSave = async () => {
+    if (!id || !enrollment) return;
+
+    setError("");
+    setSuccess("");
+    setSavingStatus(true);
+
+    try {
+      const updated = await courseEnrollmentService.update(id, {
+        id: enrollment.id,
+        studentId: enrollment.studentId,
+        courseId: enrollment.courseId,
+        status: parseInt(statusValue),
+        progressPercent: enrollment.progressPercent,
+        completedOn: enrollment.completedOn,
+        paymentId: enrollment.paymentId,
+      });
+      setEnrollment(updated);
+      setStatusValue(updated.status?.toString() || "");
+      setSuccess("تم تحديث حالة التسجيل بنجاح!");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحديث الحالة");
+    } finally {
+      setSavingStatus(false);
     }
   };
 
@@ -99,6 +132,7 @@ export function CourseEnrollmentDetailsPage() {
       </div>
 
       <ErrorAlert message={error} onClose={() => setError("")} />
+      <SuccessAlert message={success} onClose={() => setSuccess("")} />
 
       {enrollment && (
         <div className="bg-white rounded-lg shadow p-6">
@@ -114,9 +148,27 @@ export function CourseEnrollmentDetailsPage() {
             </div>
 
             <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">الحالة</h3>
-              <p className="text-lg text-slate-900">
-                {EnrollmentStatus[enrollment.status] || enrollment.status}
+              <h3 className="text-sm font-medium text-slate-500 mb-2">الحالة</h3>
+              <div className="flex items-end gap-3">
+                <div className="flex-1 max-w-xs">
+                  <SelectInput
+                    name="status"
+                    value={statusValue}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setStatusValue(e.target.value)}
+                    options={getEnrollmentStatusOptions()}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleStatusSave}
+                  disabled={savingStatus || !statusValue || parseInt(statusValue) === enrollment.status}
+                  className="px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {savingStatus ? "جاري الحفظ..." : "حفظ الحالة"}
+                </button>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                الحالة الحالية: {EnrollmentStatus[enrollment.status] || enrollment.status}
               </p>
             </div>
 

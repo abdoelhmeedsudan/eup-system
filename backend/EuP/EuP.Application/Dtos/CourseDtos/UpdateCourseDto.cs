@@ -19,6 +19,9 @@ namespace EuP.Application.Dtos.CourseDtos
         public string PromoVideoUrl { get; set; } = null!;
         public int EstimatedDurationMinutes { get; set; }
         public CourseStatus Status { get; set; }
-        public string InstructorId { get; set; } = null!;
+        // Not read from the client — UpdateCourseCommandHandler never assigns this to the entity.
+        // Nullable so ASP.NET Core's implicit non-nullable-reference-type [Required] validation
+        // doesn't reject requests that (correctly) omit it.
+        public string? InstructorId { get; set; }
     }
 }

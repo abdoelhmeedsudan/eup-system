@@ -6,6 +6,8 @@ import { SelectInput } from "../../components/common/SelectInput";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { getDiscountTypeOptions } from "../../utils/enums";
+import { ApiError } from "../../utils/apiError";
+import { modelErrorsToFieldErrors } from "../../utils/formErrors";
 
 function toIsoDate(dateValue: string): string | null {
   if (!dateValue) return null;
@@ -100,8 +102,11 @@ export function CouponCreatePage() {
       setTimeout(() => {
         navigate("/coupons");
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء إنشاء الكوبون");
+    } catch (err) {
+      if (err instanceof ApiError && err.modelErrors) {
+        setErrors((prev) => ({ ...prev, ...modelErrorsToFieldErrors(err.modelErrors) }));
+      }
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء إنشاء الكوبون");
     } finally {
       setLoading(false);
     }

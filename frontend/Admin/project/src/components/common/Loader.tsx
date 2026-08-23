@@ -1,4 +1,9 @@
-export function Loader({ size = "md", text = "جاري التحميل..." }: any) {
+interface LoaderProps {
+  size?: "sm" | "md" | "lg";
+  text?: string;
+}
+
+export function Loader({ size = "md", text = "جاري التحميل..." }: LoaderProps) {
   const sizeClasses: Record<string, string> = {
     sm: "w-8 h-8",
     md: "w-16 h-16",

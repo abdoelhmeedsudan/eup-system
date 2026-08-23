@@ -1,17 +1,19 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { courseSectionService } from "../../services/courseSectionService";
-import { courseService } from "../../services/courseService";
+import { courseService, type Course } from "../../services/courseService";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { Loader } from "../../components/common/Loader";
+import { ApiError } from "../../utils/apiError";
+import { modelErrorsToFieldErrors } from "../../utils/formErrors";
 
 export function CourseSectionEditPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [courses, setCourses] = useState<any[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [formData, setFormData] = useState({
     courseId: "",
     titleAr: "",
@@ -53,8 +55,8 @@ export function CourseSectionEditPage() {
         titleEn: section.titleEn || "",
         order: section.order?.toString() || "",
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل القسم");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل القسم");
     } finally {
       setLoading(false);
     }
@@ -119,8 +121,11 @@ export function CourseSectionEditPage() {
       setTimeout(() => {
         navigate("/course-sections");
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحديث القسم");
+    } catch (err) {
+      if (err instanceof ApiError && err.modelErrors) {
+        setErrors((prev) => ({ ...prev, ...modelErrorsToFieldErrors(err.modelErrors) }));
+      }
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحديث القسم");
     } finally {
       setSaving(false);
     }

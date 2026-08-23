@@ -1,0 +1,136 @@
+
+====================================================
+المرحلة 3 — Course Sections
+====================================================
+Prerequisite: المرحلة 2 منجزة (نحتاج قائمة Courses لفلترة الـ Sections حسب courseId).
+
+APIs:
+GET /api/CourseSection?pageNumber=&pageSize=&searchTerm=&courseId=
+GET /api/CourseSection/{id}
+POST /api/CourseSection
+PUT /api/CourseSection/{id}
+DELETE /api/CourseSection/{id}
+
+Fields: courseId, titleAr, titleEn, order
+
+UI: Sections list، فلترة حسب Course، Create/Edit/Delete، إدارة الـ order (order هو ترتيب القسم الذي يراه الطالب).
+
+قاعدة عمل: لا تحذف Section إذا كان لديه Lessons.
+
+Deliverable: ملخص الملفات + تأكيد أن الفلترة حسب Course تعمل.
+
+====================================================
+المرحلة 4 — Course Lessons (Dynamic Form حسب contentType)
+====================================================
+Prerequisite: المرحلة 3 منجزة (نحتاج Sections لفلترة الـ Lessons حسب sectionId).
+
+APIs:
+GET /api/CourseLesson?pageNumber=&pageSize=&searchTerm=&sectionId=&contentType=
+GET /api/CourseLesson/{id}
+POST /api/CourseLesson
+PUT /api/CourseLesson/{id}
+DELETE /api/CourseLesson/{id}
+
+Fields: sectionId, titleAr, titleEn, contentType, contentAr, contentEn, contentUrl, durationMinutes, order, isFreePreview
+
+Enums: 1=Video, 2=Text, 3=File, 4=Link
+
+الفورم (Formik + Yup) يجب أن يكون ديناميكي حسب contentType:
+- Video → اعرض حقل contentUrl فقط
+- Text → اعرض contentAr + contentEn فقط
+- File → اعرض file upload فقط (استخدم نفس reusable upload component من المرحلة 2)
+- Link → اعرض contentUrl فقط
+
+لا تعرض الحقول غير المرتبطة بالـ contentType المختار.
+
+Deliverable: ملخص الملفات + تأكيد أن الفورم يتغير ديناميكيًا حسب نوع المحتوى.
+
+====================================================
+المرحلة 5 — Course Enrollments (عرض وتعديل فقط، بدون إنشاء)
+====================================================
+Prerequisite: المرحلة 2 منجزة (نحتاج Courses للفلترة).
+
+APIs:
+GET /api/CourseEnrollment?pageNumber=&pageSize=&courseId=&studentId=&status=
+GET /api/CourseEnrollment/{id}
+PUT /api/CourseEnrollment/{id}
+DELETE /api/CourseEnrollment/{id}
+
+⚠️ لا تستخدم POST لإنشاء Enrollment جديد — هذا ممنوع.
+
+List columns: Student, Course, Status, Progress %, Completed On, Payment ID
+Filters: Course, Student, Status, Pagination
+
+يمكن السماح بتعديل Status من الأدمن فقط إذا كان الـ API يدعم ذلك فعليًا (تحقق من الـ backend أولاً).
+
+Deliverable: ملخص الملفات + تأكيد عدم وجود أي مسار لإنشاء enrollment يدويًا.
+
+====================================================
+المرحلة 6 — Coupons
+====================================================
+Prerequisite: المرحلة 0 منجزة فقط (مستقلة عن باقي المراحل).
+
+APIs:
+GET /api/Coupon?pageNumber=&pageSize=&searchTerm=&isActive=
+GET /api/Coupon/{id}
+POST /api/Coupon
+PUT /api/Coupon/{id}
+DELETE /api/Coupon/{id}
+
+Fields: code, discountType, value, expireOn, isActive
+Enums: 1=Percent, 2=FixedAmount
+
+Validation (Yup): code required، value > 0، إذا كان discountType=Percent يجب أن تكون value نسبة منطقية (0-100)، expireOn اختياري، isActive required.
+
+⚠️ لا تضف للفورم: maxUsageCount، usageCount، minPurchaseAmount — الـ API الحالي لا يدعمها إطلاقًا. لو أضفتها ستكون بيانات وهمية.
+
+Deliverable: ملخص الملفات + تأكيد أن الفورم لا يحتوي على أي حقل غير مدعوم من الـ API.
+
+====================================================
+المرحلة 7 — Assign Instructor + Admin Authorization
+====================================================
+Prerequisite: المرحلة 0 منجزة.
+
+API:
+POST /api/Admin/assign-instructor
+Body: { "userId": "..." }
+
+⚠️ قبل التنفيذ: تحقق من وجود User API/service موجود مسبقًا في المشروع لجلب/بحث المستخدمين.
+- إن وُجد: استخدمه لبناء شاشة Search Users + User List + Assign as Instructor + Confirmation + Success/Error.
+- إن لم يوجد: لا تخترع endpoint. اكتب TODO واضح في README بأن الـ Backend يحتاج endpoint لجلب/بحث المستخدمين قبل إكمال هذه الشاشة.
+
+Admin Authorization:
+- الشاشات التالية Admin-only: Categories، Coupons، Assign Instructor.
+- Courses تُدار بالكامل من الأدمن لكنها ليست بالضرورة "Admin-only" بنفس القيد.
+- تحقق من آلية الـ authentication الموجودة في المشروع (من المرحلة 0) واستخدمها لحماية هذه الـ routes.
+
+⚠️ ملاحظة مهمة: الـ backend الحالي لا يحتوي Role claim داخل الـ JWT، وقد يكون هناك مشكلة مع [Authorize(Roles="Admin")] من جهة الباك اند.
+لا تحاول حل هذه المشكلة من الـ Frontend بأي طريقة وهمية (مثل افتراض role محلي). اكتب TODO/README واضح: "Backend يجب أن يضيف Role claim إلى JWT قبل الاعتماد الكامل على Admin-only APIs."
+
+Deliverable: ملخص الملفات + حالة شاشة Assign Instructor (منفذة بالكامل / منفذة جزئيًا مع TODO) + ملخص TODOs الخاصة بالـ Backend.
+
+====================================================
+المرحلة 8 — التحسين النهائي والفحص الشامل (Polish & Final QA)
+====================================================
+Prerequisite: كل المراحل من 0 إلى 7 منجزة.
+
+راجع كل الشاشات المنفذة وتأكد من:
+1. كل List page يدعم: Loading state، Empty state، Error state، Pagination، Search، Refresh.
+2. كل Form يدعم: Submit loading، Validation، API error، Success message، تعطيل الـ submit أثناء الإرسال.
+3. UI/UX: تصميم Admin Dashboard احترافي، Responsive، RTL-friendly (المحتوى عربي/إنجليزي)، دعم i18n إن وُجد، لا تكرار في UI code.
+4. Confirmation dialog قبل كل عملية Delete.
+5. Toast/Snackbar للنجاح والفشل (باستخدام الـ mechanism الموجود في المشروع إن وُجد).
+6. لا يوجد TypeScript errors.
+7. لا يوجد ESLint errors (إن كان مستخدمًا).
+8. جميع الـ imports صحيحة وجميع الـ routes تعمل.
+9. Axios يستخدم الـ token في كل الطلبات المحمية.
+10. جميع CRUD APIs مربوطة فعليًا (وليست mock).
+11. لم يتم كسر أي functionality كانت موجودة قبل البدء.
+
+Final Deliverable المطلوب مني في نهاية هذه المرحلة:
+1. ملخص كامل لكل الملفات التي أُنشئت/عُدّلت عبر كل المراحل.
+2. ملخص الشاشات المنفذة بالكامل.
+3. ملخص الـ APIs التي تم ربطها.
+4. أي Backend gaps أو TODOs متبقية تمنع اكتمال الوظائف (خصوصًا: users API لـ Assign Instructor، Role claim في JWT).
+5. أوامر التشغيل المطلوبة للمشروع.
+6. أي مشاكل لم تُحل ولماذا.

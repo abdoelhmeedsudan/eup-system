@@ -43,8 +43,9 @@ import { CouponDetailsPage } from './pages/coupons/CouponDetailsPage';
 import { CourseEnrollmentListPage } from './pages/enrollments/CourseEnrollmentListPage';
 import { CourseEnrollmentDetailsPage } from './pages/enrollments/CourseEnrollmentDetailsPage';
 
-// Admin Pages
-import { AssignInstructorPage } from './pages/admin/AssignInstructorPage';
+// Instructor Pages
+import { InstructorListPage } from './pages/instructors/InstructorListPage';
+import { InstructorCreatePage } from './pages/instructors/InstructorCreatePage';
 
 // Course Ratings Page (read-only)
 import { CourseRatingsPage } from './pages/courseRatings/CourseRatingsPage';
@@ -119,8 +120,9 @@ function AppContent() {
       <Route path="/enrollments" element={<MainLayout><CourseEnrollmentListPage /></MainLayout>} />
       <Route path="/enrollments/:id" element={<MainLayout><CourseEnrollmentDetailsPage /></MainLayout>} />
 
-      {/* Admin Routes */}
-      <Route path="/assign-instructor" element={<MainLayout><AssignInstructorPage /></MainLayout>} />
+      {/* Instructor Routes */}
+      <Route path="/instructors" element={<MainLayout><InstructorListPage /></MainLayout>} />
+      <Route path="/instructors/create" element={<MainLayout><InstructorCreatePage /></MainLayout>} />
 
       {/* Course Ratings (read-only) */}
       <Route path="/course-ratings" element={<MainLayout><CourseRatingsPage /></MainLayout>} />

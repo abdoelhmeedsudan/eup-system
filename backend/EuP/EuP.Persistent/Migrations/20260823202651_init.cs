@@ -32,7 +32,7 @@ namespace EuP.Persistent.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
@@ -67,7 +67,7 @@ namespace EuP.Persistent.Migrations
                     ExpireOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsActive = table.Column<bool>(type: "bit", nullable: false),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -89,7 +89,7 @@ namespace EuP.Persistent.Migrations
                     DescriptionAr = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     DescriptionEn = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -107,7 +107,7 @@ namespace EuP.Persistent.Migrations
                     RefId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     FileUrl = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: false),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -230,16 +230,16 @@ namespace EuP.Persistent.Migrations
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "newsequentialid()"),
                     TitleAr = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
                     TitleEn = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
-                    SubtitleAr = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
-                    SubtitleEn = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    SubtitleAr = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    SubtitleEn = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     DescriptionAr = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     DescriptionEn = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CategoryId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Level = table.Column<int>(type: "int", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     Currency = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    CoverImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PromoVideoUrl = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CoverImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PromoVideoUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     EstimatedDurationMinutes = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     InstructorId = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: false),
@@ -247,7 +247,7 @@ namespace EuP.Persistent.Migrations
                     RatingsCount = table.Column<int>(type: "int", nullable: false),
                     EnrollmentsCount = table.Column<int>(type: "int", nullable: false),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -279,7 +279,7 @@ namespace EuP.Persistent.Migrations
                     Rating = table.Column<int>(type: "int", nullable: false),
                     Comment = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -312,7 +312,7 @@ namespace EuP.Persistent.Migrations
                     TitleEn = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     Order = table.Column<int>(type: "int", nullable: false),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -333,19 +333,19 @@ namespace EuP.Persistent.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "newsequentialid()"),
-                    StudentId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    StudentId = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CourseId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     OriginalPrice = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     DiscountAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     FinalAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    Currency = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
+                    Currency = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     CouponId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     Method = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
-                    Provider = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ProviderPaymentId = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Provider = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ProviderPaymentId = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -357,8 +357,7 @@ namespace EuP.Persistent.Migrations
                         name: "FK_Payments_AspNetUsers_StudentId",
                         column: x => x.StudentId,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Payments_Coupons_CouponId",
                         column: x => x.CouponId,
@@ -388,7 +387,7 @@ namespace EuP.Persistent.Migrations
                     Order = table.Column<int>(type: "int", nullable: false),
                     IsFreePreview = table.Column<bool>(type: "bit", nullable: false),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -409,14 +408,14 @@ namespace EuP.Persistent.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false, defaultValueSql: "newsequentialid()"),
-                    StudentId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    StudentId = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CourseId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
                     ProgressPercent = table.Column<int>(type: "int", nullable: false),
                     CompletedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     PaymentId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -428,8 +427,7 @@ namespace EuP.Persistent.Migrations
                         name: "FK_CourseEnrollments_AspNetUsers_StudentId",
                         column: x => x.StudentId,
                         principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_CourseEnrollments_Courses_CourseId",
                         column: x => x.CourseId,
@@ -454,7 +452,7 @@ namespace EuP.Persistent.Migrations
                     CompletedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     WatchedSeconds = table.Column<int>(type: "int", nullable: false, defaultValue: 0),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ModifiedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false)
@@ -523,7 +521,12 @@ namespace EuP.Persistent.Migrations
             migrationBuilder.InsertData(
                 table: "AspNetUsers",
                 columns: new[] { "Id", "AccessFailedCount", "ConcurrencyStamp", "Email", "EmailConfirmed", "FullName", "LockoutEnabled", "LockoutEnd", "NormalizedEmail", "NormalizedUserName", "PasswordHash", "PhoneNumber", "PhoneNumberConfirmed", "SecurityStamp", "TwoFactorEnabled", "UserName" },
-                values: new object[] { "B22698B8-42A2-4115-9631-1C2D1E2AC5F7", 0, "71e9b82e-9f48-4c94-90e7-a219e4b8b5cc", "Admin@gmail.com", true, "System Administrator", false, null, "Admin@gmail.com", "ADMIN", "AQAAAAIAAYagAAAAEEUBQYouiThD/pi0nR0qm+hFpiJ11F4eQVWAIw+HBzztnFbU0fKjCTN68svOALdJSg==", null, false, "793f4564-662e-42a7-b98e-be88876e32d8", false, "Admin" });
+                values: new object[,]
+                {
+                    { "B22698B8-42A2-4115-9631-1C2D1E2AC5F7", 0, "d6391cdc-4738-4126-aa78-82743aa68ba9", "Admin@gmail.com", true, "System Administrator", false, null, "Admin@gmail.com", "ADMIN", "AQAAAAIAAYagAAAAEJlosrdx0U+icw9Ls7wZWShlA7o0Qko529WhiIA61XjfJz6rVbf61Z37mGbcLlIf5Q==", null, false, "d95ee4b8-2aa2-4c81-97b9-37f35a93face", false, "Admin" },
+                    { "C337A9C9-53B3-5226-A740-2D3E2F3BD6E8", 0, "e1a9c4b2-6d33-4a70-8c11-90bb2f7e4d02", "Instructor@gmail.com", true, "Seed Instructor", false, null, "INSTRUCTOR@GMAIL.COM", "INSTRUCTOR", "AQAAAAIAAYagAAAAEHBUb177uGbLEtPkUH9AsGKPnAKIVivoA479mVMuae1/9yMR8AYJd+HFoSr9Euvvxg==", null, false, "b3c8e1d0-7a14-4f2c-9e55-21aa0c4d8f01", false, "Instructor" },
+                    { "D448BA0A-64C4-6337-B851-3E4F304CE7F9", 0, "f2b0d5c3-7e44-5b81-9d22-a1cc308f5e13", "Student@gmail.com", true, "Seed Student", false, null, "STUDENT@GMAIL.COM", "STUDENT", "AQAAAAIAAYagAAAAEHPxguSpE+2GH8NPxjMBRIX03twXEPXXGoriXFwTyZkdTQHyfUnmTv+vyoy1mMuDwA==", null, false, "c4d9f2e1-8b25-503d-af66-32bb1d5e9a12", false, "Student" }
+                });
 
             migrationBuilder.InsertData(
                 table: "CourseCategories",
@@ -538,7 +541,12 @@ namespace EuP.Persistent.Migrations
             migrationBuilder.InsertData(
                 table: "AspNetUserRoles",
                 columns: new[] { "RoleId", "UserId" },
-                values: new object[] { "2301D884-221A-4E7D-B509-0113DCC043E1", "B22698B8-42A2-4115-9631-1C2D1E2AC5F7" });
+                values: new object[,]
+                {
+                    { "2301D884-221A-4E7D-B509-0113DCC043E1", "B22698B8-42A2-4115-9631-1C2D1E2AC5F7" },
+                    { "A1B2C3D4-E5F6-7890-ABCD-EF1234567890", "C337A9C9-53B3-5226-A740-2D3E2F3BD6E8" },
+                    { "B2C3D4E5-F6A7-8901-BCDE-F12345678901", "D448BA0A-64C4-6337-B851-3E4F304CE7F9" }
+                });
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
@@ -583,13 +591,15 @@ namespace EuP.Persistent.Migrations
                 name: "IX_Coupons_Code",
                 table: "Coupons",
                 column: "Code",
-                unique: true);
+                unique: true,
+                filter: "[IsDeleted] = 0");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CourseCategories_Code",
                 table: "CourseCategories",
                 column: "Code",
-                unique: true);
+                unique: true,
+                filter: "[IsDeleted] = 0");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CourseCertificates_CourseId",
@@ -621,7 +631,8 @@ namespace EuP.Persistent.Migrations
                 name: "IX_CourseEnrollments_StudentId_CourseId",
                 table: "CourseEnrollments",
                 columns: new[] { "StudentId", "CourseId" },
-                unique: true);
+                unique: true,
+                filter: "[StudentId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CourseLessons_SectionId_Order",
@@ -632,7 +643,8 @@ namespace EuP.Persistent.Migrations
                 name: "IX_CourseRatings_CourseId_StudentId",
                 table: "CourseRatings",
                 columns: new[] { "CourseId", "StudentId" },
-                unique: true);
+                unique: true,
+                filter: "[IsDeleted] = 0");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CourseRatings_StudentId",

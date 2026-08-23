@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { courseLessonService } from "../../services/courseLessonService";
+import { courseLessonService, type CourseLesson } from "../../services/courseLessonService";
 import { courseSectionService } from "../../services/courseSectionService";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { Loader } from "../../components/common/Loader";
@@ -9,7 +9,7 @@ import { LessonContentType } from "../../utils/enums";
 export function CourseLessonDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [lesson, setLesson] = useState<any>(null);
+  const [lesson, setLesson] = useState<CourseLesson | null>(null);
   const [sectionTitle, setSectionTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -37,8 +37,8 @@ export function CourseLessonDetailsPage() {
           setSectionTitle(data.sectionId);
         }
       }
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الدرس");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الدرس");
     } finally {
       setLoading(false);
     }
@@ -111,7 +111,7 @@ export function CourseLessonDetailsPage() {
 
             <div>
               <h3 className="text-sm font-medium text-slate-500 mb-1">نوع المحتوى</h3>
-              <p className="text-lg text-slate-900">{LessonContentType[contentType] || contentType}</p>
+              <p className="text-lg text-slate-900">{(contentType !== undefined && LessonContentType[contentType]) || contentType}</p>
             </div>
 
             <div>

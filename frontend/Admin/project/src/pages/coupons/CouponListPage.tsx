@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { couponService } from "../../services/couponService";
-import { DataTable } from "../../components/common/DataTable";
+import { RefreshCw } from "lucide-react";
+import { couponService, type Coupon } from "../../services/couponService";
+import { DataTable, type DataTableColumn } from "../../components/common/DataTable";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { Pagination } from "../../components/common/Pagination";
@@ -26,10 +27,13 @@ const isActiveFilterOptions = [
 
 export function CouponListPage() {
   const navigate = useNavigate();
-  const [allCoupons, setAllCoupons] = useState<any[]>([]);
+  const [allCoupons, setAllCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, coupon: null as any });
+  const [deleteDialog, setDeleteDialog] = useState<{ isOpen: boolean; coupon: Coupon | null }>({
+    isOpen: false,
+    coupon: null,
+  });
 
   const [filters, setFilters] = useState({
     searchTerm: "",
@@ -46,7 +50,7 @@ export function CouponListPage() {
     setLoading(true);
     setError("");
     try {
-      const params: any = {};
+      const params: { searchTerm?: string; isActive?: boolean } = {};
 
       if (filters.searchTerm) params.searchTerm = filters.searchTerm;
       if (filters.isActive === "true") params.isActive = true;
@@ -54,8 +58,8 @@ export function CouponListPage() {
 
       const response = await couponService.getAll(params);
       setAllCoupons(response.items || []);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الكوبونات");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الكوبونات");
     } finally {
       setLoading(false);
     }
@@ -90,29 +94,29 @@ export function CouponListPage() {
       await couponService.delete(deletedId);
       setDeleteDialog({ isOpen: false, coupon: null });
       setAllCoupons((prev) => prev.filter((c) => c.id !== deletedId));
-    } catch (err: any) {
+    } catch (err) {
       setDeleteDialog({ isOpen: false, coupon: null });
-      setError(err.message || "حدث خطأ أثناء حذف الكوبون");
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء حذف الكوبون");
     }
   };
 
-  const columns = [
+  const columns: DataTableColumn<Coupon>[] = [
     { key: "code", label: "الكود" },
     {
       key: "discountType",
       label: "النوع",
-      render: (value: number) => DiscountType[value] || value,
+      render: (value) => DiscountType[value as number] || (value as number),
     },
     { key: "value", label: "القيمة" },
     {
       key: "expireOn",
       label: "تاريخ الانتهاء",
-      render: (value: string | null) => formatExpireOn(value),
+      render: (value) => formatExpireOn(value as string | null),
     },
     {
       key: "isActive",
       label: "نشط",
-      render: (value: boolean) => (value ? "نعم" : "لا"),
+      render: (value) => (value ? "نعم" : "لا"),
     },
   ];
 
@@ -120,12 +124,23 @@ export function CouponListPage() {
     <div dir="rtl">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-3xl font-bold text-slate-800">الكوبونات</h1>
-        <button
-          onClick={() => navigate("/coupons/create")}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-        >
-          إضافة كوبون جديد
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={loadCoupons}
+            title="تحديث"
+            className="p-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition"
+          >
+            <RefreshCw className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate("/coupons/create")}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          >
+            إضافة كوبون جديد
+          </button>
+        </div>
       </div>
 
       <ErrorAlert message={error} onClose={() => setError("")} />
@@ -159,9 +174,9 @@ export function CouponListPage() {
             columns={columns}
             data={paginatedCoupons}
             loading={false}
-            onView={(coupon: any) => navigate(`/coupons/${coupon.id}`)}
-            onEdit={(coupon: any) => navigate(`/coupons/${coupon.id}/edit`)}
-            onDelete={(coupon: any) => setDeleteDialog({ isOpen: true, coupon })}
+            onView={(coupon) => navigate(`/coupons/${coupon.id}`)}
+            onEdit={(coupon) => navigate(`/coupons/${coupon.id}/edit`)}
+            onDelete={(coupon) => setDeleteDialog({ isOpen: true, coupon })}
           />
         )}
       </div>

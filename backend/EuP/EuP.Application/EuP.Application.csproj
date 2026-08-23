@@ -9,6 +9,7 @@
   <ItemGroup>
     <Folder Include="Features\CourseCategoryFeature\Commands\Delete\" />
     <Folder Include="Features\CourseCategoryFeature\Commands\Update\" />
+    <Folder Include="Features\InstructorFeature\Commands\" />
   </ItemGroup>
 
   <ItemGroup>

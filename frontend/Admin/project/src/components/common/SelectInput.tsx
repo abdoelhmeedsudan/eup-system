@@ -1,3 +1,19 @@
+export interface SelectOption {
+  value: string | number;
+  label: string;
+}
+
+interface SelectInputProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "onChange"> {
+  label?: string;
+  name: string;
+  value: string | number;
+  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
+  options?: (SelectOption | string | number)[];
+  error?: string;
+  required?: boolean;
+  placeholder?: string;
+}
+
 export function SelectInput({
   label,
   name,
@@ -9,7 +25,7 @@ export function SelectInput({
   placeholder = "اختر...",
   disabled = false,
   ...props
-}: any) {
+}: SelectInputProps) {
   return (
     <div className="mb-4">
       {label && (
@@ -30,7 +46,7 @@ export function SelectInput({
         {...props}
       >
         <option value="">{placeholder}</option>
-        {options.map((option: any) => {
+        {options.map((option) => {
           const optionValue = typeof option === "object" ? option.value : option;
           const optionLabel = typeof option === "object" ? option.label : option;
           return (

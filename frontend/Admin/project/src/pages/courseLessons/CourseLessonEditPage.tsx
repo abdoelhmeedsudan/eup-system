@@ -1,14 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { courseLessonService } from "../../services/courseLessonService";
-import { courseSectionService } from "../../services/courseSectionService";
+import { courseSectionService, type CourseSection } from "../../services/courseSectionService";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { TextareaInput } from "../../components/common/TextareaInput";
+import { FileUpload } from "../../components/common/FileUpload";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { Loader } from "../../components/common/Loader";
 import { getLessonContentTypeOptions } from "../../utils/enums";
+import { ApiError } from "../../utils/apiError";
+import { modelErrorsToFieldErrors } from "../../utils/formErrors";
 
 const emptyFormData = {
   sectionId: "",
@@ -68,7 +71,7 @@ function validateLessonForm(formData: typeof emptyFormData) {
 
   if (contentType === 1 || contentType === 3 || contentType === 4) {
     if (!formData.contentUrl.trim()) {
-      newErrors.contentUrl = "رابط المحتوى مطلوب";
+      newErrors.contentUrl = contentType === 3 ? "الملف مطلوب" : "رابط المحتوى مطلوب";
     }
   }
 
@@ -84,12 +87,25 @@ function validateLessonForm(formData: typeof emptyFormData) {
   return newErrors;
 }
 
-function renderContentFields(
-  contentType: string,
-  formData: typeof emptyFormData,
-  handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void,
-  errors: Record<string, string>
-) {
+interface ContentFieldsProps {
+  contentType: string;
+  formData: typeof emptyFormData;
+  handleChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
+  errors: Record<string, string>;
+  lessonId?: string;
+  onFileUploaded: (url: string) => void;
+  onFileCleared: () => void;
+}
+
+function renderContentFields({
+  contentType,
+  formData,
+  handleChange,
+  errors,
+  lessonId,
+  onFileUploaded,
+  onFileCleared,
+}: ContentFieldsProps) {
   const type = parseInt(contentType);
 
   if (type === 1) {
@@ -133,14 +149,16 @@ function renderContentFields(
 
   if (type === 3) {
     return (
-      <FormInput
-        label="رابط الملف"
-        name="contentUrl"
-        value={formData.contentUrl}
-        onChange={handleChange}
+      <FileUpload
+        label="ملف الدرس"
+        accept="*/*"
+        maxSizeMB={50}
+        hint="أي نوع ملف حتى 50 ميجابايت"
         error={errors.contentUrl}
-        required
-        placeholder="https://... (الرفع الفعلي عبر FileAttachment لاحقاً)"
+        refId={lessonId}
+        value={formData.contentUrl}
+        onUploaded={onFileUploaded}
+        onClear={onFileCleared}
       />
     );
   }
@@ -165,7 +183,7 @@ function renderContentFields(
 export function CourseLessonEditPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [sections, setSections] = useState<any[]>([]);
+  const [sections, setSections] = useState<CourseSection[]>([]);
   const [formData, setFormData] = useState(emptyFormData);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
@@ -208,8 +226,8 @@ export function CourseLessonEditPage() {
         order: lesson.order?.toString() || "",
         isFreePreview: lesson.isFreePreview || false,
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الدرس");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الدرس");
     } finally {
       setLoading(false);
     }
@@ -250,8 +268,11 @@ export function CourseLessonEditPage() {
       setTimeout(() => {
         navigate("/course-lessons");
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحديث الدرس");
+    } catch (err) {
+      if (err instanceof ApiError && err.modelErrors) {
+        setErrors((prev) => ({ ...prev, ...modelErrorsToFieldErrors(err.modelErrors) }));
+      }
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحديث الدرس");
     } finally {
       setSaving(false);
     }
@@ -359,7 +380,15 @@ export function CourseLessonEditPage() {
           {formData.contentType && (
             <div className="bg-slate-50 p-4 rounded-lg mb-6">
               <h2 className="text-lg font-semibold text-slate-800 mb-4">محتوى الدرس</h2>
-              {renderContentFields(formData.contentType, formData, handleChange, errors)}
+              {renderContentFields({
+                contentType: formData.contentType,
+                formData,
+                handleChange,
+                errors,
+                lessonId: id,
+                onFileUploaded: (url) => setFormData((prev) => ({ ...prev, contentUrl: url })),
+                onFileCleared: () => setFormData((prev) => ({ ...prev, contentUrl: "" })),
+              })}
             </div>
           )}
 

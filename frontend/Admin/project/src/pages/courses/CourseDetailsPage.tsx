@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { courseService } from "../../services/courseService";
+import { courseService, type Course } from "../../services/courseService";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { Loader } from "../../components/common/Loader";
 import { CourseStatus, CourseLevel } from "../../utils/enums";
@@ -8,7 +8,7 @@ import { CourseStatus, CourseLevel } from "../../utils/enums";
 export function CourseDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [course, setCourse] = useState<any>(null);
+  const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -26,8 +26,8 @@ export function CourseDetailsPage() {
     try {
       const data = await courseService.getById(id);
       setCourse(data);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الدورة");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الدورة");
     } finally {
       setLoading(false);
     }

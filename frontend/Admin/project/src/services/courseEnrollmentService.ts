@@ -1,13 +1,5 @@
-import apiClient from "./apiClient";
-
-interface CourseEnrollmentResponse {
-  httpStatusCode: number;
-  succeeded: boolean;
-  message: string | null;
-  errors: string[] | null;
-  modelErrors: any;
-  data: CourseEnrollment | CourseEnrollmentListResponse;
-}
+import { api } from "./apiClient";
+import type { ApiEnvelope, PagedList } from "../types/api";
 
 interface CourseEnrollment {
   id: string;
@@ -19,16 +11,6 @@ interface CourseEnrollment {
   paymentId: string | null;
 }
 
-interface CourseEnrollmentListResponse {
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
-  totalCount: number;
-  hasPrevious: boolean;
-  hasNext: boolean;
-  items: CourseEnrollment[];
-}
-
 export const courseEnrollmentService = {
   getAll: async (params?: {
     pageNumber?: number;
@@ -36,20 +18,31 @@ export const courseEnrollmentService = {
     courseId?: string;
     studentId?: string;
     status?: number;
-  }): Promise<CourseEnrollmentListResponse> => {
-    const response = await apiClient.get<CourseEnrollmentResponse>("/CourseEnrollment", { params }) as any;
+  }): Promise<PagedList<CourseEnrollment>> => {
+    const response = await api.get<ApiEnvelope<PagedList<CourseEnrollment>>>("/CourseEnrollment", { params });
     if (response.succeeded && response.data) {
-      return response.data as CourseEnrollmentListResponse;
+      return response.data;
     }
     throw new Error(response.message || "حدث خطأ أثناء تحميل البيانات");
   },
 
   getById: async (id: string): Promise<CourseEnrollment> => {
-    const response = await apiClient.get<CourseEnrollmentResponse>(`/CourseEnrollment/${id}`) as any;
+    const response = await api.get<ApiEnvelope<CourseEnrollment>>(`/CourseEnrollment/${id}`);
     if (response.succeeded && response.data) {
-      return response.data as CourseEnrollment;
+      return response.data;
     }
     throw new Error(response.message || "حدث خطأ أثناء تحميل البيانات");
+  },
+
+  // PUT /api/CourseEnrollment/{id} - the backend's UpdateCourseEnrollmentDto requires the full object
+  // (additionalProperties: false), so callers must pass every field, not just the one being changed.
+  update: async (id: string, data: CourseEnrollment): Promise<CourseEnrollment> => {
+    const response = await api.put<ApiEnvelope<CourseEnrollment>>(`/CourseEnrollment/${id}`, data);
+    if (response.succeeded && response.data) {
+      return response.data;
+    }
+    const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء التحديث";
+    throw new Error(errorMessage);
   },
 };
 

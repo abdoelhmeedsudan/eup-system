@@ -1,3 +1,12 @@
+interface TextareaInputProps extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "onChange"> {
+  label?: string;
+  name: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  error?: string;
+  required?: boolean;
+}
+
 export function TextareaInput({
   label,
   name,
@@ -9,7 +18,7 @@ export function TextareaInput({
   disabled = false,
   rows = 4,
   ...props
-}: any) {
+}: TextareaInputProps) {
   return (
     <div className="mb-4">
       {label && (

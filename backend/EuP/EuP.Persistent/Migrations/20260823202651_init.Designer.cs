@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EuP.Persistent.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260603215245_init")]
+    [Migration("20260823202651_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -38,7 +38,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -79,7 +78,8 @@ namespace EuP.Persistent.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Coupons", null, t =>
                         {
@@ -101,11 +101,9 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CoverImageUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -152,7 +150,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("PromoVideoUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("RatingsCount")
@@ -162,12 +159,10 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("SubtitleAr")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("SubtitleEn")
-                        .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
@@ -207,7 +202,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -241,7 +235,8 @@ namespace EuP.Persistent.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("CourseCategories", (string)null);
 
@@ -336,7 +331,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -361,7 +355,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("StudentId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -371,7 +364,8 @@ namespace EuP.Persistent.Migrations
                     b.HasIndex("PaymentId");
 
                     b.HasIndex("StudentId", "CourseId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[StudentId] IS NOT NULL");
 
                     b.ToTable("CourseEnrollments", (string)null);
                 });
@@ -397,7 +391,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -456,7 +449,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -484,7 +476,8 @@ namespace EuP.Persistent.Migrations
                     b.HasIndex("StudentId");
 
                     b.HasIndex("CourseId", "StudentId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("CourseRatings", null, t =>
                         {
@@ -503,7 +496,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -546,7 +538,6 @@ namespace EuP.Persistent.Migrations
                         .HasDefaultValueSql("newsequentialid()");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -587,7 +578,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
@@ -644,14 +634,12 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CreatedBy")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Currency")
-                        .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -679,18 +667,15 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("Provider")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ProviderPaymentId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<string>("StudentId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
@@ -724,7 +709,6 @@ namespace EuP.Persistent.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("FullName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
@@ -777,18 +761,52 @@ namespace EuP.Persistent.Migrations
                         {
                             Id = "B22698B8-42A2-4115-9631-1C2D1E2AC5F7",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "71e9b82e-9f48-4c94-90e7-a219e4b8b5cc",
+                            ConcurrencyStamp = "d6391cdc-4738-4126-aa78-82743aa68ba9",
                             Email = "Admin@gmail.com",
                             EmailConfirmed = true,
                             FullName = "System Administrator",
                             LockoutEnabled = false,
                             NormalizedEmail = "Admin@gmail.com",
                             NormalizedUserName = "ADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEUBQYouiThD/pi0nR0qm+hFpiJ11F4eQVWAIw+HBzztnFbU0fKjCTN68svOALdJSg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJlosrdx0U+icw9Ls7wZWShlA7o0Qko529WhiIA61XjfJz6rVbf61Z37mGbcLlIf5Q==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "793f4564-662e-42a7-b98e-be88876e32d8",
+                            SecurityStamp = "d95ee4b8-2aa2-4c81-97b9-37f35a93face",
                             TwoFactorEnabled = false,
                             UserName = "Admin"
+                        },
+                        new
+                        {
+                            Id = "C337A9C9-53B3-5226-A740-2D3E2F3BD6E8",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "e1a9c4b2-6d33-4a70-8c11-90bb2f7e4d02",
+                            Email = "Instructor@gmail.com",
+                            EmailConfirmed = true,
+                            FullName = "Seed Instructor",
+                            LockoutEnabled = false,
+                            NormalizedEmail = "INSTRUCTOR@GMAIL.COM",
+                            NormalizedUserName = "INSTRUCTOR",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHBUb177uGbLEtPkUH9AsGKPnAKIVivoA479mVMuae1/9yMR8AYJd+HFoSr9Euvvxg==",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "b3c8e1d0-7a14-4f2c-9e55-21aa0c4d8f01",
+                            TwoFactorEnabled = false,
+                            UserName = "Instructor"
+                        },
+                        new
+                        {
+                            Id = "D448BA0A-64C4-6337-B851-3E4F304CE7F9",
+                            AccessFailedCount = 0,
+                            ConcurrencyStamp = "f2b0d5c3-7e44-5b81-9d22-a1cc308f5e13",
+                            Email = "Student@gmail.com",
+                            EmailConfirmed = true,
+                            FullName = "Seed Student",
+                            LockoutEnabled = false,
+                            NormalizedEmail = "STUDENT@GMAIL.COM",
+                            NormalizedUserName = "STUDENT",
+                            PasswordHash = "AQAAAAIAAYagAAAAEHPxguSpE+2GH8NPxjMBRIX03twXEPXXGoriXFwTyZkdTQHyfUnmTv+vyoy1mMuDwA==",
+                            PhoneNumberConfirmed = false,
+                            SecurityStamp = "c4d9f2e1-8b25-503d-af66-32bb1d5e9a12",
+                            TwoFactorEnabled = false,
+                            UserName = "Student"
                         });
                 });
 
@@ -930,6 +948,16 @@ namespace EuP.Persistent.Migrations
                         {
                             UserId = "B22698B8-42A2-4115-9631-1C2D1E2AC5F7",
                             RoleId = "2301D884-221A-4E7D-B509-0113DCC043E1"
+                        },
+                        new
+                        {
+                            UserId = "C337A9C9-53B3-5226-A740-2D3E2F3BD6E8",
+                            RoleId = "A1B2C3D4-E5F6-7890-ABCD-EF1234567890"
+                        },
+                        new
+                        {
+                            UserId = "D448BA0A-64C4-6337-B851-3E4F304CE7F9",
+                            RoleId = "B2C3D4E5-F6A7-8901-BCDE-F12345678901"
                         });
                 });
 
@@ -1012,9 +1040,7 @@ namespace EuP.Persistent.Migrations
 
                     b.HasOne("EuP.Domain.Entities.UserManagement.AppUser", "Student")
                         .WithMany("Enrollments")
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("StudentId");
 
                     b.Navigation("Course");
 
@@ -1097,9 +1123,7 @@ namespace EuP.Persistent.Migrations
 
                     b.HasOne("EuP.Domain.Entities.UserManagement.AppUser", "Student")
                         .WithMany()
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("StudentId");
 
                     b.Navigation("Coupon");
 

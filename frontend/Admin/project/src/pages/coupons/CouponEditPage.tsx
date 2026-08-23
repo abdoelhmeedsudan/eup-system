@@ -7,6 +7,8 @@ import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { Loader } from "../../components/common/Loader";
 import { getDiscountTypeOptions } from "../../utils/enums";
+import { ApiError } from "../../utils/apiError";
+import { modelErrorsToFieldErrors } from "../../utils/formErrors";
 
 function toIsoDate(dateValue: string): string | null {
   if (!dateValue) return null;
@@ -89,8 +91,8 @@ export function CouponEditPage() {
         expireOn: toDateInputValue(coupon.expireOn),
         isActive: coupon.isActive ?? true,
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الكوبون");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الكوبون");
     } finally {
       setLoading(false);
     }
@@ -137,8 +139,11 @@ export function CouponEditPage() {
       setTimeout(() => {
         navigate("/coupons");
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحديث الكوبون");
+    } catch (err) {
+      if (err instanceof ApiError && err.modelErrors) {
+        setErrors((prev) => ({ ...prev, ...modelErrorsToFieldErrors(err.modelErrors) }));
+      }
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحديث الكوبون");
     } finally {
       setSaving(false);
     }

@@ -1,4 +1,22 @@
-export function ConfirmDialog({ isOpen, title, message, onConfirm, onCancel, confirmText = "تأكيد", cancelText = "إلغاء" }: any) {
+interface ConfirmDialogProps {
+  isOpen: boolean;
+  title: string;
+  message: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  confirmText?: string;
+  cancelText?: string;
+}
+
+export function ConfirmDialog({
+  isOpen,
+  title,
+  message,
+  onConfirm,
+  onCancel,
+  confirmText = "تأكيد",
+  cancelText = "إلغاء",
+}: ConfirmDialogProps) {
   if (!isOpen) return null;
 
   return (

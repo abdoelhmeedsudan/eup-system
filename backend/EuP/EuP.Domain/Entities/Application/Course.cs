@@ -68,5 +68,4 @@ namespace EuP.Domain.Entities.Application
     }
 
 
-
 }

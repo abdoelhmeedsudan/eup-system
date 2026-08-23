@@ -6,6 +6,8 @@ import { TextareaInput } from "../../components/common/TextareaInput";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { Loader } from "../../components/common/Loader";
+import { ApiError } from "../../utils/apiError";
+import { modelErrorsToFieldErrors } from "../../utils/formErrors";
 
 export function CourseCategoryEditPage() {
   const navigate = useNavigate();
@@ -43,8 +45,8 @@ export function CourseCategoryEditPage() {
         descriptionAr: category.descriptionAr || "",
         descriptionEn: category.descriptionEn || "",
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الفئة");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الفئة");
     } finally {
       setLoading(false);
     }
@@ -98,8 +100,11 @@ export function CourseCategoryEditPage() {
       setTimeout(() => {
         navigate("/course-categories");
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحديث الفئة");
+    } catch (err) {
+      if (err instanceof ApiError && err.modelErrors) {
+        setErrors((prev) => ({ ...prev, ...modelErrorsToFieldErrors(err.modelErrors) }));
+      }
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحديث الفئة");
     } finally {
       setSaving(false);
     }

@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { courseEnrollmentService } from "../../services/courseEnrollmentService";
-import { courseService } from "../../services/courseService";
-import { DataTable } from "../../components/common/DataTable";
+import { RefreshCw } from "lucide-react";
+import { courseEnrollmentService, type CourseEnrollment } from "../../services/courseEnrollmentService";
+import { courseService, type Course } from "../../services/courseService";
+import { DataTable, type DataTableColumn } from "../../components/common/DataTable";
+import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { Pagination } from "../../components/common/Pagination";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
@@ -35,12 +37,13 @@ function ProgressBar({ percent }: { percent: number }) {
 
 export function CourseEnrollmentListPage() {
   const navigate = useNavigate();
-  const [enrollments, setEnrollments] = useState<any[]>([]);
-  const [courses, setCourses] = useState<any[]>([]);
+  const [enrollments, setEnrollments] = useState<CourseEnrollment[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [filters, setFilters] = useState({
+    studentId: "",
     courseId: "",
     status: "",
     pageNumber: 1,
@@ -59,7 +62,7 @@ export function CourseEnrollmentListPage() {
 
   useEffect(() => {
     loadEnrollments();
-  }, [filters.pageNumber, filters.pageSize, filters.courseId, filters.status]);
+  }, [filters.pageNumber, filters.pageSize, filters.studentId, filters.courseId, filters.status]);
 
   const loadCourses = async () => {
     try {
@@ -74,11 +77,18 @@ export function CourseEnrollmentListPage() {
     setLoading(true);
     setError("");
     try {
-      const params: any = {
+      const params: {
+        pageNumber: number;
+        pageSize: number;
+        studentId?: string;
+        courseId?: string;
+        status?: number;
+      } = {
         pageNumber: filters.pageNumber,
         pageSize: filters.pageSize,
       };
 
+      if (filters.studentId) params.studentId = filters.studentId;
       if (filters.courseId) params.courseId = filters.courseId;
       if (filters.status) params.status = parseInt(filters.status);
 
@@ -90,8 +100,8 @@ export function CourseEnrollmentListPage() {
         totalPages: response.totalPages,
         totalItems: response.totalCount,
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل التسجيلات");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل التسجيلات");
     } finally {
       setLoading(false);
     }
@@ -114,46 +124,64 @@ export function CourseEnrollmentListPage() {
     return course?.titleAr || courseId;
   };
 
-  const columns = [
+  const columns: DataTableColumn<CourseEnrollment>[] = [
     { key: "studentId", label: "معرف الطالب" },
     {
       key: "courseId",
       label: "الدورة",
-      render: (value: string) => getCourseTitle(value),
+      render: (value) => getCourseTitle(value as string),
     },
     {
       key: "status",
       label: "الحالة",
-      render: (value: number) => EnrollmentStatus[value] || value,
+      render: (value) => EnrollmentStatus[value as number] || (value as number),
     },
     {
       key: "progressPercent",
       label: "التقدم",
-      render: (value: number) => <ProgressBar percent={value} />,
+      render: (value) => <ProgressBar percent={value as number} />,
     },
     {
       key: "completedOn",
       label: "تاريخ الإكمال",
-      render: (value: string | null) => formatDate(value),
+      render: (value) => formatDate(value as string | null),
     },
     {
       key: "paymentId",
       label: "معرف الدفع",
-      render: (value: string | null) => value || "—",
+      render: (value) => (value as string | null) || "—",
     },
   ];
 
   return (
     <div dir="rtl">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-slate-800">تسجيلات الدورات</h1>
-        <p className="text-slate-500 text-sm mt-1">يُنشأ التسجيل تلقائياً عبر الدفع — عرض فقط</p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800">تسجيلات الدورات</h1>
+          <p className="text-slate-500 text-sm mt-1">يُنشأ التسجيل تلقائياً عبر الدفع — عرض فقط</p>
+        </div>
+        <button
+          type="button"
+          onClick={loadEnrollments}
+          title="تحديث"
+          className="p-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition"
+        >
+          <RefreshCw className="w-5 h-5" />
+        </button>
       </div>
 
       <ErrorAlert message={error} onClose={() => setError("")} />
 
       <div className="bg-white p-4 rounded-lg shadow mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <FormInput
+            label="معرف الطالب"
+            name="studentId"
+            value={filters.studentId}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => handleFilterChange("studentId", e.target.value)}
+            placeholder="ابحث بمعرف الطالب..."
+          />
+
           <SelectInput
             label="الدورة"
             name="courseId"
@@ -182,7 +210,7 @@ export function CourseEnrollmentListPage() {
             columns={columns}
             data={enrollments}
             loading={false}
-            onView={(enrollment: any) => navigate(`/enrollments/${enrollment.id}`)}
+            onView={(enrollment) => navigate(`/enrollments/${enrollment.id}`)}
           />
         )}
       </div>

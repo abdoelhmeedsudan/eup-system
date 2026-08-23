@@ -1,4 +1,9 @@
-export function SuccessAlert({ message, onClose }: any) {
+interface SuccessAlertProps {
+  message?: string;
+  onClose?: () => void;
+}
+
+export function SuccessAlert({ message, onClose }: SuccessAlertProps) {
   if (!message) return null;
 
   return (

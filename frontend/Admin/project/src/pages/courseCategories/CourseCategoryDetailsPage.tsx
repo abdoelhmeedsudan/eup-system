@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { courseCategoryService } from "../../services/courseCategoryService";
+import { courseCategoryService, type CourseCategory } from "../../services/courseCategoryService";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { Loader } from "../../components/common/Loader";
 
 export function CourseCategoryDetailsPage() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const [category, setCategory] = useState<any>(null);
+  const [category, setCategory] = useState<CourseCategory | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -25,8 +25,8 @@ export function CourseCategoryDetailsPage() {
     try {
       const data = await courseCategoryService.getById(id);
       setCategory(data);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل الفئة");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل الفئة");
     } finally {
       setLoading(false);
     }

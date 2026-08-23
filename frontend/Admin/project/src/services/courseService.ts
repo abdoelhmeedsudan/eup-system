@@ -1,13 +1,5 @@
-import apiClient from "./apiClient";
-
-interface CourseResponse {
-  httpStatusCode: number;
-  succeeded: boolean;
-  message: string | null;
-  errors: string[] | null;
-  modelErrors: any;
-  data: Course | CourseListResponse;
-}
+import { api } from "./apiClient";
+import type { ApiEnvelope, PagedList } from "../types/api";
 
 interface Course {
   id: string;
@@ -31,16 +23,13 @@ interface Course {
   enrollmentsCount: number;
 }
 
-interface CourseListResponse {
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
-  totalCount: number;
-  hasPrevious: boolean;
-  hasNext: boolean;
-  items: Course[];
-}
+// The backend derives the real instructor from the JWT and discards whatever is sent here
+// (CreateCourseCommandHandler overwrites it; UpdateCourseCommandHandler never reads it at all).
+// Sent only as a defensive fallback in case an older/un-migrated backend still enforces it as
+// required — never surfaced as an editable field in the UI.
+const PLACEHOLDER_INSTRUCTOR_ID = "00000000-0000-0000-0000-000000000000";
 
+// InstructorId is intentionally absent — the backend derives it from the JWT.
 export interface CourseDTO {
   titleAr: string;
   titleEn: string;
@@ -56,7 +45,6 @@ export interface CourseDTO {
   promoVideoUrl: string;
   estimatedDurationMinutes: number;
   status: number;
-  instructorId: string;
 }
 
 export const courseService = {
@@ -68,38 +56,44 @@ export const courseService = {
     categoryId?: string;
     status?: number;
     level?: number;
-  }): Promise<CourseListResponse> => {
-    const response = await apiClient.get<CourseResponse>("/Course", { params }) as any;
+  }): Promise<PagedList<Course>> => {
+    const response = await api.get<ApiEnvelope<PagedList<Course>>>("/Course", { params });
     if (response.succeeded && response.data) {
-      return response.data as CourseListResponse;
+      return response.data;
     }
     throw new Error(response.message || "حدث خطأ أثناء تحميل البيانات");
   },
 
   // GET /api/Course/{id} - Get by ID
   getById: async (id: string): Promise<Course> => {
-    const response = await apiClient.get<CourseResponse>(`/Course/${id}`) as any;
+    const response = await api.get<ApiEnvelope<Course>>(`/Course/${id}`);
     if (response.succeeded && response.data) {
-      return response.data as Course;
+      return response.data;
     }
     throw new Error(response.message || "حدث خطأ أثناء تحميل البيانات");
   },
 
   // POST /api/Course - Create
   create: async (data: CourseDTO): Promise<Course> => {
-    const response = await apiClient.post<CourseResponse>("/Course", data) as any;
+    const response = await api.post<ApiEnvelope<Course>>("/Course", { ...data, instructorId: PLACEHOLDER_INSTRUCTOR_ID });
     if (response.succeeded && response.data) {
-      return response.data as Course;
+      return response.data;
     }
     const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء الإنشاء";
     throw new Error(errorMessage);
   },
 
   // PUT /api/Course/{id} - Update
+  // The backend's UpdateCourseCommandHandler looks the entity up by the body's `id`, not the URL
+  // segment, so it must be included explicitly here even though callers only pass the DTO fields.
   update: async (id: string, data: CourseDTO): Promise<Course> => {
-    const response = await apiClient.put<CourseResponse>(`/Course/${id}`, data) as any;
+    const response = await api.put<ApiEnvelope<Course>>(`/Course/${id}`, {
+      ...data,
+      id,
+      instructorId: PLACEHOLDER_INSTRUCTOR_ID,
+    });
     if (response.succeeded && response.data) {
-      return response.data as Course;
+      return response.data;
     }
     const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء التحديث";
     throw new Error(errorMessage);
@@ -107,7 +101,7 @@ export const courseService = {
 
   // DELETE /api/Course/{id} - Delete
   delete: async (id: string): Promise<void> => {
-    const response = await apiClient.delete<CourseResponse>(`/Course/${id}`) as any;
+    const response = await api.delete<ApiEnvelope<null>>(`/Course/${id}`);
     if (!response.succeeded) {
       const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء الحذف";
       throw new Error(errorMessage);

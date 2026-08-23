@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Star } from "lucide-react";
-import { courseRatingService } from "../../services/courseRatingService";
-import { courseService } from "../../services/courseService";
-import { DataTable } from "../../components/common/DataTable";
+import { Star, RefreshCw } from "lucide-react";
+import { courseRatingService, type CourseRating } from "../../services/courseRatingService";
+import { courseService, type Course } from "../../services/courseService";
+import { DataTable, type DataTableColumn } from "../../components/common/DataTable";
 import { SelectInput } from "../../components/common/SelectInput";
 import { Pagination } from "../../components/common/Pagination";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
@@ -37,8 +37,8 @@ function StarRating({ rating }: { rating: number }) {
 
 export function CourseRatingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [courses, setCourses] = useState<any[]>([]);
-  const [ratings, setRatings] = useState<any[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [ratings, setRatings] = useState<CourseRating[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -98,8 +98,8 @@ export function CourseRatingsPage() {
         totalPages: response.totalPages,
         totalItems: response.totalCount,
       });
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء تحميل التقييمات");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء تحميل التقييمات");
     } finally {
       setLoading(false);
     }
@@ -126,34 +126,49 @@ export function CourseRatingsPage() {
     setPageNumber(1);
   };
 
-  const columns = [
+  const columns: DataTableColumn<CourseRating>[] = [
     { key: "studentName", label: "الطالب" },
     {
       key: "rating",
       label: "التقييم",
-      render: (value: number) => <StarRating rating={value} />,
+      render: (value) => <StarRating rating={value as number} />,
     },
     {
       key: "comment",
       label: "التعليق",
-      render: (value: string) => (
-        <span className="block max-w-md truncate" title={value}>
-          {value || "—"}
-        </span>
-      ),
+      render: (value) => {
+        const comment = value as string;
+        return (
+          <span className="block max-w-md truncate" title={comment}>
+            {comment || "—"}
+          </span>
+        );
+      },
     },
     {
       key: "createdOn",
       label: "التاريخ",
-      render: (value: string) => formatDate(value),
+      render: (value) => formatDate(value as string),
     },
   ];
 
   return (
     <div dir="rtl">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-slate-800">تقييمات الدورات</h1>
-        <p className="text-slate-500 text-sm mt-1">عرض فقط — لا يوجد moderation حالياً</p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-slate-800">تقييمات الدورات</h1>
+          <p className="text-slate-500 text-sm mt-1">عرض فقط — لا يوجد moderation حالياً</p>
+        </div>
+        {courseId && (
+          <button
+            type="button"
+            onClick={loadRatings}
+            title="تحديث"
+            className="p-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition"
+          >
+            <RefreshCw className="w-5 h-5" />
+          </button>
+        )}
       </div>
 
       <ErrorAlert message={error} onClose={() => setError("")} />

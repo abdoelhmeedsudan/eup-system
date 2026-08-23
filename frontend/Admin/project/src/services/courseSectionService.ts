@@ -1,13 +1,5 @@
-import apiClient from "./apiClient";
-
-interface CourseSectionResponse {
-  httpStatusCode: number;
-  succeeded: boolean;
-  message: string | null;
-  errors: string[] | null;
-  modelErrors: any;
-  data: CourseSection | CourseSectionListResponse;
-}
+import { api } from "./apiClient";
+import type { ApiEnvelope, PagedList } from "../types/api";
 
 interface CourseSection {
   id: string;
@@ -15,16 +7,6 @@ interface CourseSection {
   titleAr: string;
   titleEn: string;
   order: number;
-}
-
-interface CourseSectionListResponse {
-  currentPage: number;
-  totalPages: number;
-  pageSize: number;
-  totalCount: number;
-  hasPrevious: boolean;
-  hasNext: boolean;
-  items: CourseSection[];
 }
 
 export interface CourseSectionDTO {
@@ -40,50 +22,45 @@ export const courseSectionService = {
     pageSize?: number;
     searchTerm?: string;
     courseId?: string;
-  }): Promise<CourseSectionListResponse> => {
-    const response = await apiClient.get<CourseSectionResponse>("/CourseSection", { params }) as any;
+  }): Promise<PagedList<CourseSection>> => {
+    const response = await api.get<ApiEnvelope<PagedList<CourseSection>>>("/CourseSection", { params });
     if (response.succeeded && response.data) {
-      return response.data as CourseSectionListResponse;
+      return response.data;
     }
     throw new Error(response.message || "حدث خطأ أثناء تحميل البيانات");
   },
 
   getById: async (id: string): Promise<CourseSection> => {
-    const response = await apiClient.get<CourseSectionResponse>(`/CourseSection/${id}`) as any;
+    const response = await api.get<ApiEnvelope<CourseSection>>(`/CourseSection/${id}`);
     if (response.succeeded && response.data) {
-      return response.data as CourseSection;
+      return response.data;
     }
     throw new Error(response.message || "حدث خطأ أثناء تحميل البيانات");
   },
 
   create: async (data: CourseSectionDTO): Promise<CourseSection> => {
-    const response = await apiClient.post<CourseSectionResponse>("/CourseSection", data) as any;
+    const response = await api.post<ApiEnvelope<CourseSection>>("/CourseSection", data);
     if (response.succeeded && response.data) {
-      return response.data as CourseSection;
+      return response.data;
     }
     const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء الإنشاء";
     throw new Error(errorMessage);
   },
 
+  // UpdateCourseSectionCommandHandler looks the entity up by the body's `id`, not the URL segment.
   update: async (id: string, data: CourseSectionDTO): Promise<CourseSection> => {
-    const response = await apiClient.put<CourseSectionResponse>(`/CourseSection/${id}`, data) as any;
+    const response = await api.put<ApiEnvelope<CourseSection>>(`/CourseSection/${id}`, { ...data, id });
     if (response.succeeded && response.data) {
-      return response.data as CourseSection;
+      return response.data;
     }
     const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء التحديث";
     throw new Error(errorMessage);
   },
 
   delete: async (id: string): Promise<void> => {
-    try {
-      const response = await apiClient.delete<CourseSectionResponse>(`/CourseSection/${id}`) as any;
-      if (!response.succeeded) {
-        const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء الحذف";
-        throw new Error(errorMessage);
-      }
-    } catch (err: any) {
-      if (err instanceof Error) throw err;
-      const errorMessage = err?.errors?.join(", ") || err?.message || "حدث خطأ أثناء الحذف";
+    const response = await api.delete<ApiEnvelope<null>>(`/CourseSection/${id}`);
+    if (!response.succeeded) {
+      const errorMessage = response.errors?.join(", ") || response.message || "حدث خطأ أثناء الحذف";
       throw new Error(errorMessage);
     }
   },

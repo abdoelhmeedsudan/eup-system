@@ -5,6 +5,8 @@ import { FormInput } from "../../components/common/FormInput";
 import { TextareaInput } from "../../components/common/TextareaInput";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
+import { ApiError } from "../../utils/apiError";
+import { modelErrorsToFieldErrors } from "../../utils/formErrors";
 
 export function CourseCategoryCreatePage() {
   const navigate = useNavigate();
@@ -66,8 +68,11 @@ export function CourseCategoryCreatePage() {
       setTimeout(() => {
         navigate("/course-categories");
       }, 1500);
-    } catch (err: any) {
-      setError(err.message || "حدث خطأ أثناء إنشاء الفئة");
+    } catch (err) {
+      if (err instanceof ApiError && err.modelErrors) {
+        setErrors((prev) => ({ ...prev, ...modelErrorsToFieldErrors(err.modelErrors) }));
+      }
+      setError(err instanceof Error ? err.message : "حدث خطأ أثناء إنشاء الفئة");
     } finally {
       setLoading(false);
     }
