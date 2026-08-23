@@ -66,6 +66,26 @@ namespace EuP.Application.Features.CourseLessonFeature.Commands.Update
                 if (authError != null)
                     return authError;
 
+                if (request.body.SectionId != entity.SectionId)
+                {
+                    var targetCourseId = await CourseAuthorizationHelper.GetCourseIdForSectionAsync(
+                        _context, request.body.SectionId, cancellationToken);
+                    if (!targetCourseId.HasValue)
+                    {
+                        return new Response<CourseLessonDto>
+                        {
+                            Succeeded = false,
+                            Message = "CourseSection not found",
+                            HttpStatusCode = HttpStatusCode.NotFound
+                        };
+                    }
+
+                    var targetAuthError = await CourseAuthorizationHelper.EnsureCanManageCourseAsync<CourseLessonDto>(
+                        _context, _currentUserService, targetCourseId.Value, cancellationToken);
+                    if (targetAuthError != null)
+                        return targetAuthError;
+                }
+
                 entity.SectionId = request.body.SectionId;
                 entity.TitleAr = request.body.TitleAr;
                 entity.TitleEn = request.body.TitleEn;

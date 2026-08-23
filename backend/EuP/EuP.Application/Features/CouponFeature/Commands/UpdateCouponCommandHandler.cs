@@ -55,6 +55,8 @@ namespace EuP.Application.Features.CouponFeature.Commands
             entity.Value = request.Body.Value;
             entity.ExpireOn = request.Body.ExpireOn;
             entity.IsActive = request.Body.IsActive;
+            entity.MaxUsageCount = request.Body.MaxUsageCount;
+            entity.MinPurchaseAmount = request.Body.MinPurchaseAmount;
             entity.ModifiedBy = request.UserId.ToString();
             entity.ModifiedOn = DateTime.UtcNow;
 

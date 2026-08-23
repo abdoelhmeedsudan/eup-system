@@ -12,7 +12,10 @@ namespace EuP.Application.Features.CouponFeature
             DiscountType = entity.DiscountType,
             Value = entity.Value,
             ExpireOn = entity.ExpireOn,
-            IsActive = entity.IsActive
+            IsActive = entity.IsActive,
+            MaxUsageCount = entity.MaxUsageCount,
+            UsageCount = entity.UsageCount,
+            MinPurchaseAmount = entity.MinPurchaseAmount
         };
     }
 }

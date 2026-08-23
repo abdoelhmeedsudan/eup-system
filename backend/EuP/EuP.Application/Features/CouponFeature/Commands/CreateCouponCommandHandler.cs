@@ -41,6 +41,8 @@ namespace EuP.Application.Features.CouponFeature.Commands
                 Value = request.Body.Value,
                 ExpireOn = request.Body.ExpireOn,
                 IsActive = request.Body.IsActive,
+                MaxUsageCount = request.Body.MaxUsageCount,
+                MinPurchaseAmount = request.Body.MinPurchaseAmount,
                 UsageCount = 0,
                 CreatedBy = request.UserId.ToString()
             };

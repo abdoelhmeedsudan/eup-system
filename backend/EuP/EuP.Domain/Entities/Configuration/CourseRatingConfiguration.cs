@@ -18,7 +18,8 @@ namespace EuP.Domain.Entities.Configuration
                    .HasDefaultValueSql(GuidConstant.SequentialGuid);
 
             builder.HasIndex(x => new { x.CourseId, x.StudentId })
-                   .IsUnique();
+                   .IsUnique()
+                   .HasFilter("[IsDeleted] = 0");
 
             builder.Property(x => x.StudentId)
                    .IsRequired()

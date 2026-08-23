@@ -76,7 +76,8 @@ namespace EuP.Persistent.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Coupons", null, t =>
                         {
@@ -238,7 +239,8 @@ namespace EuP.Persistent.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("CourseCategories", (string)null);
 
@@ -481,7 +483,8 @@ namespace EuP.Persistent.Migrations
                     b.HasIndex("StudentId");
 
                     b.HasIndex("CourseId", "StudentId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("CourseRatings", null, t =>
                         {
@@ -774,16 +777,16 @@ namespace EuP.Persistent.Migrations
                         {
                             Id = "B22698B8-42A2-4115-9631-1C2D1E2AC5F7",
                             AccessFailedCount = 0,
-                            ConcurrencyStamp = "71e9b82e-9f48-4c94-90e7-a219e4b8b5cc",
+                            ConcurrencyStamp = "d6391cdc-4738-4126-aa78-82743aa68ba9",
                             Email = "Admin@gmail.com",
                             EmailConfirmed = true,
                             FullName = "System Administrator",
                             LockoutEnabled = false,
                             NormalizedEmail = "Admin@gmail.com",
                             NormalizedUserName = "ADMIN",
-                            PasswordHash = "AQAAAAIAAYagAAAAEEUBQYouiThD/pi0nR0qm+hFpiJ11F4eQVWAIw+HBzztnFbU0fKjCTN68svOALdJSg==",
+                            PasswordHash = "AQAAAAIAAYagAAAAEJlosrdx0U+icw9Ls7wZWShlA7o0Qko529WhiIA61XjfJz6rVbf61Z37mGbcLlIf5Q==",
                             PhoneNumberConfirmed = false,
-                            SecurityStamp = "793f4564-662e-42a7-b98e-be88876e32d8",
+                            SecurityStamp = "d95ee4b8-2aa2-4c81-97b9-37f35a93face",
                             TwoFactorEnabled = false,
                             UserName = "Admin"
                         });

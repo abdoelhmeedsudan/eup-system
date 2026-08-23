@@ -3,6 +3,7 @@ using EuP.Application.Features.FileAttachmentFeature.Commands.Upload;
 using EuP.Application.Features.FileAttachmentFeature.Queries.Query;
 using EuP.Application.Dtos.FileAttachmentDtos;
 using EuP.Domain.HelperServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EuP.Api.Controllers
@@ -20,6 +21,7 @@ namespace EuP.Api.Controllers
 
         [HttpPost("upload")]
         [Consumes("multipart/form-data")]
+        [Authorize]
         public async Task<IActionResult> Upload([FromForm] Guid refId, [FromForm] List<IFormFile> files, CancellationToken cancellationToken)
         {
             if (files == null || files.Count == 0)
@@ -49,6 +51,7 @@ namespace EuP.Api.Controllers
         }
 
         [HttpDelete("{id:guid}")]
+        [Authorize]
         public async Task<IActionResult> Delete(Guid id)
         {
             return await APIExecute(new DeleteFileAttachmentCommand(CurrentUserId, id));

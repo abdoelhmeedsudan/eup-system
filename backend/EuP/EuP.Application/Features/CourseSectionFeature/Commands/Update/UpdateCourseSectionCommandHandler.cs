@@ -54,6 +54,14 @@ namespace EuP.Application.Features.CourseSectionFeature.Commands.Update
                 if (authError != null)
                     return authError;
 
+                if (request.body.CourseId != entity.CourseId)
+                {
+                    var targetAuthError = await CourseAuthorizationHelper.EnsureCanManageCourseAsync<CourseSectionDto>(
+                        _context, _currentUserService, request.body.CourseId, cancellationToken);
+                    if (targetAuthError != null)
+                        return targetAuthError;
+                }
+
                 entity.CourseId = request.body.CourseId;
                 entity.TitleAr = request.body.TitleAr;
                 entity.TitleEn = request.body.TitleEn;

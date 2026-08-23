@@ -23,7 +23,8 @@ namespace EuP.Domain.Entities.Configuration
                    .HasMaxLength(50);
 
             builder.HasIndex(x => x.Code)
-                   .IsUnique();
+                   .IsUnique()
+                   .HasFilter("[IsDeleted] = 0");
 
             builder.Property(x => x.UsageCount)
                    .HasDefaultValue(0);

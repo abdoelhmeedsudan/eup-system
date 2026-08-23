@@ -3,6 +3,7 @@ using EuP.Application.Features.CourseCategoryFeature.Commands.Create;
 using EuP.Application.Features.CourseCategoryFeature.Commands.Delete;
 using EuP.Application.Features.CourseCategoryFeature.Commands.Update;
 using EuP.Application.Features.CourseCategoryFeature.Queries.Query;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 // For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
@@ -30,6 +31,7 @@ namespace EuP.Api.Controllers
 
         // POST api/<CourseCategoryController>
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Post([FromBody] CreateCourseCategoryDto modle)
         {
             var userId = Guid.TryParse(CurrentUserId, out var parsedUserId) ? parsedUserId : Guid.Empty;
@@ -39,6 +41,7 @@ namespace EuP.Api.Controllers
 
         // PUT api/<CourseCategoryController>/5
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Put(Guid id, [FromBody] UpdateCourseCategoryDto model)
         {
             var userId = Guid.TryParse(CurrentUserId, out var parsedUserId) ? parsedUserId : Guid.Empty;
@@ -47,6 +50,7 @@ namespace EuP.Api.Controllers
 
         // DELETE api/<CourseCategoryController>/5
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(Guid id)
         {
             var userId = Guid.TryParse(CurrentUserId, out var parsedUserId) ? parsedUserId : Guid.Empty;

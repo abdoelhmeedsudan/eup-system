@@ -1,0 +1,549 @@
+================================================================================
+EuP — STUDENT PLATFORM REFERENCE (منصة الطالب)
+مستخرج من: FRONTEND_API_REPORT — تاريخ المصدر 2026-08-17
+النطاق: كل ما يحتاجه فرونت "منصة الطالب" فقط (تصفح، شراء، تعلم، تقييم، شهادات)
+================================================================================
+
+################################################################################
+1 — نظرة عامة
+################################################################################
+
+EuP منصة تعليم إلكتروني (LMS) لبيع وإدارة الدورات بالعربي والإنجليزي.
+
+دور الطالب:
+  يُعطى تلقائياً عند التسجيل. يتصفح، يشتري، يتعلم، يقيّم، يأخذ شهادة.
+
+رحلة الطالب:
+  تسجيل → تأكيد الإيميل → دخول → تصفح → شراء (Payment)
+  → التحاق تلقائي (Enrollment) → مشاهدة دروس → إكمال درس
+  → تقدم 100% → شهادة تلقائية + تقييم
+
+تسلسل المحتوى:
+  CourseCategory → Course → CourseSection → CourseLesson
+
+
+################################################################################
+2 — الاتصال والإعدادات
+################################################################################
+
+Base URL (profile http):   http://localhost:5027
+Swagger:                   http://localhost:5027/swagger
+الملفات المرفوعة:          http://localhost:5027/uploads/{fileName}
+CORS:                      مفتوح لأي origin/method/header
+
+Headers:
+  JSON     Content-Type: application/json
+  Upload   multipart/form-data
+  Auth     Authorization: Bearer {token}
+
+JWT:
+  يصدر من POST /api/Auth/login
+  مدة الصلاحية: 2 ساعات
+  Claims: sub/nameidentifier=UserId, email, name
+  ⚠️ لا يحتوي Role claims (لا يهم الطالب عملياً — لا Roles=Admin على مساراته)
+
+
+################################################################################
+3 — صيغ الاستجابة (لا تخلط بينهما)
+################################################################################
+
+A) AuthController فقط → ApiResponse
+{
+  "success": true,
+  "message": "...",
+  "data": { },
+  "errors": [ ]
+}
+
+B) باقي Controllers (Course, Payment, LessonProgress...) → Response<T>
+غالباً HTTP 200 حتى لو فشلت العملية داخلياً. افحص succeeded و httpStatusCode داخل الجسم.
+
+نجاح:
+{
+  "data": { },
+  "succeeded": true,
+  "message": "Created Successfully",
+  "httpStatusCode": 201,
+  "errors": null,
+  "modelErrors": null
+}
+
+فشل داخلي:
+{
+  "data": null,
+  "succeeded": false,
+  "message": "Course not found",
+  "httpStatusCode": 404
+}
+
+قاعدة ذهبية: Auth افحص success | Business افحص succeeded و httpStatusCode
+
+
+################################################################################
+4 — الترقيم Pagination
+################################################################################
+
+pageNumber   افتراضي 1
+pageSize     افتراضي 10 ، أقصى 50
+
+PagedList داخل data:
+{
+  "currentPage": 1, "totalPages": 5, "pageSize": 10, "totalCount": 47,
+  "hasPrevious": false, "hasNext": true, "items": [ ]
+}
+
+
+################################################################################
+5 — Enums (أرسل أرقاماً)
+################################################################################
+
+CourseLevel:         1 Beginner | 2 Intermediate | 3 Advanced
+CourseStatus:         1 Draft | 2 Published (استخدم هذا للمتجر) | 3 Archived
+LessonContentType:   1 Video | 2 Text | 3 File | 4 Link
+EnrollmentStatus:    1 Active | 2 Completed (عند 100%) | 3 Cancelled | 4 Refunded
+PaymentMethod:       1 Card | 2 Mada | 3 ApplePay | 4 GooglePay
+PaymentStatus:       1 Pending | 2 Paid (بعد CreatePayment) | 3 Failed | 4 Refunded
+DiscountType:        1 Percent (الخصم = السعر × value/100) | 2 FixedAmount (الخصم = value)
+
+
+################################################################################
+6 — Endpoints الخاصة بالطالب
+################################################################################
+
+==============================================================================
+6.1 AUTH   /api/Auth   (Auth: لا حاجة توكن لمعظمها)
+==============================================================================
+
+POST /api/Auth/register
+Body: { fullName, email, password }
+البزنس:
+  1. رفض إذا الإيميل موجود
+  2. إنشاء مستخدم EmailConfirmed=false ، UserName=email
+  3. يُضاف دور Student تلقائياً
+  4. إرسال بريد تأكيد برابط confirm-email
+  5. لا دخول قبل التأكيد
+
+POST /api/Auth/login
+Body: { email, password }
+البزنس بالترتيب: مستخدم موجود؟ كلمة مرور صحيحة؟ EmailConfirmed؟ غير مقفل؟ ثم JWT
+أخطاء: 401 Invalid credentials / Email not confirmed / Account is locked
+Response data: { token, expiresAtUtc }
+
+GET  /api/Auth/confirm-email?email=&token=
+POST /api/Auth/confirm-email   Body: { email, token }
+token بصيغة Base64Url من الإيميل
+إن كان مؤكداً مسبقاً: Email already confirmed
+
+POST /api/Auth/resend-verification   Body: { email }
+لا يكشف وجود الإيميل (رسالة عامة)
+
+POST /api/Auth/forgot-password   Body: { email, fullName? }
+لا يكشف وجود المستخدم. يرسل رابط إعادة التعيين إن وُجد
+
+POST /api/Auth/reset-password
+Body: { email, fullName?, codeOrToken, newPassword }
+
+POST /api/Auth/change-password   (Auth: Bearer)
+Body: { email, fullName?, currentPassword, newPassword }
+email يجب أن يطابق مستخدم التوكن وإلا 403
+
+
+==============================================================================
+6.2 COURSE CATEGORY   /api/CourseCategory   (Auth: لا)
+==============================================================================
+
+GET /api/CourseCategory?pageNumber=&pageSize=&searchTerm=
+  بحث: NameAr أو NameEn
+GET /api/CourseCategory/{id}
+
+Seed الثابت: PROGRAMMING (البرمجة), BUSINESS (الأعمال), DESIGN (التصميم)
+
+
+==============================================================================
+6.3 COURSE   /api/Course   (Auth: لا على الـ Controller، القراءة عامة)
+==============================================================================
+
+GET /api/Course?pageNumber=&pageSize=&searchTerm=&categoryId=&status=
+  بحث: TitleAr/En + SubtitleAr/En
+GET /api/Course/{id}
+
+Frontend المتجر يستخدم دائماً: GET /api/Course?status=2   (Published فقط)
+
+حقول محسوبة (لا تُرسل، تُقرأ فقط):
+  averageRating, ratingsCount  يُحدَّثان من التقييمات
+  enrollmentsCount             يزيد +1 عند نجاح الدفع
+
+
+==============================================================================
+6.4 COURSE SECTION   /api/CourseSection   (القراءة عامة)
+==============================================================================
+
+GET /api/CourseSection?pageNumber=&pageSize=&searchTerm=&courseId=
+GET /api/CourseSection/{id}
+الترتيب بالحقل order
+
+
+==============================================================================
+6.5 COURSE LESSON   /api/CourseLesson   (القراءة عامة)
+==============================================================================
+
+GET /api/CourseLesson?pageNumber=&pageSize=&searchTerm=&sectionId=&contentType=
+GET /api/CourseLesson/{id}
+
+عرض حسب contentType:
+  1 Video  شغّل contentUrl + أرسل watchedSeconds عند الإكمال
+  2 Text   اعرض contentAr/contentEn
+  3 File   رابط contentUrl أو مرفقات
+  4 Link   افتح contentUrl
+
+⚠️ isFreePreview قرار واجهة فقط — الـ API لا يمنع فعلياً جلب الدرس لغير الملتحق.
+
+
+==============================================================================
+6.6 COURSE ENROLLMENT   /api/CourseEnrollment   (قراءة فقط للطالب)
+==============================================================================
+
+GET /api/CourseEnrollment?pageNumber=&pageSize=&courseId=&studentId=&status=
+GET /api/CourseEnrollment/{id}
+
+⚠️ مهم جداً: لا تستخدم POST /api/CourseEnrollment للطالب العادي.
+   الالتحاق الصحيح والوحيد يتم تلقائياً من POST /api/Payment.
+
+Unique: (StudentId, CourseId) — لا يمكن الالتحاق بنفس الدورة مرتين
+التقدم لا يُحدَّث يدوياً؛ يُحدَّث تلقائياً من LessonProgress/complete
+
+
+==============================================================================
+6.7 COUPON — التحقق فقط   GET /api/Coupon/validate   (Auth: Authorize)
+==============================================================================
+
+GET /api/Coupon/validate?code=&purchaseAmount=&courseId=
+
+الترتيب:
+  a. الكوبون موجود وغير محذوف (case-insensitive)
+  b. IsActive
+  c. ExpireOn null أو >= الآن
+  d. MaxUsageCount null أو UsageCount < MaxUsageCount
+  e. MinPurchaseAmount null أو المبلغ >= الحد الأدنى
+  ثم حساب الخصم
+
+⚠️ هذا للمعاينة فقط — الاستهلاك الفعلي (UsageCount++) يحدث عند POST /api/Payment.
+⚠️ courseId في الـ query غير مستخدم فعلياً في القواعد حالياً.
+
+حساب الخصم:
+  Percent:     discount = purchaseAmount * value / 100
+  FixedAmount: discount = value
+  final        = max(0, purchaseAmount - discount)
+
+
+==============================================================================
+6.8 PAYMENT   /api/Payment   (Auth: Authorize) — ⚠️ لا بوابة دفع حقيقية
+==============================================================================
+
+POST /api/Payment
+Body CreatePaymentDto: { courseId, couponCode?, method, provider, providerPaymentId, currency="SAR" }
+(بدون studentId — يُؤخذ من JWT)
+
+خطوات الباك اند (Transaction واحدة):
+  1. StudentId من التوكن وإلا Authentication required
+  2. تحميل الدورة وإلا Course not found
+  3. OriginalPrice = Course.Price دائماً من السيرفر (يتجاهل أي سعر يُرسل من الفرونت)
+  4. إن وُجد CouponCode: يتحقق ويحسب الخصم ويزيد UsageCount
+  5. بدون كوبون: Discount=0, Final=OriginalPrice
+  6. إن كان ملتحقاً مسبقاً: "Student already enrolled in this course"
+  7. Payment.Status = Paid مباشرة (لا انتظار بوابة دفع)
+  8. إنشاء Enrollment: Active, ProgressPercent=0
+  9. Course.EnrollmentsCount += 1
+
+GET /api/Payment/my
+مدفوعات المستخدم الحالي، Include Course، ترتيب الأحدث أولاً
+
+
+==============================================================================
+6.9 LESSON PROGRESS   /api/LessonProgress   (Auth: Authorize على الكل)
+==============================================================================
+
+POST /api/LessonProgress/complete
+Body: { lessonId, watchedSeconds }
+البزنس:
+  1. StudentId من JWT
+  2. الدرس موجود
+  3. يجب Enrollment في دورة الدرس وإلا "Not enrolled in this course"
+  4. إن كان مكتملاً مسبقاً: "Already completed" (يُعتبر نجاح)
+  5. إنشاء/تحديث LessonProgress: مكتمل + CompletedOn + WatchedSeconds
+  6. ProgressPercent = completedLessons * 100 / totalLessons (قسمة صحيحة)
+  7. تحديث Enrollment.ProgressPercent
+  8. عند 100%: Enrollment.Status=Completed + CompletedOn + إصدار شهادة تلقائياً
+
+GET /api/LessonProgress/course/{courseId}
+يتطلب Enrollment، يرجع تفصيل الأقسام والدروس مع حالة الإكمال
+
+
+==============================================================================
+6.10 COURSE RATING   /api/CourseRating
+==============================================================================
+
+GET    /api/CourseRating/course/{courseId}?pageNumber=1&pageSize=10   (عام، بلا Auth)
+POST   /api/CourseRating   (Auth)   Body: { courseId, rating, comment? }
+PUT    /api/CourseRating/{id}       (Auth)   Body: { rating, comment? }
+DELETE /api/CourseRating/{id}       (Auth)
+
+Create:
+  1. يجب تسجيل الدخول
+  2. rating بين 1 و 5 وإلا "Rating must be between 1 and 5"
+  3. يجب Enrollment وإلا "You must be enrolled in this course to rate it"
+  4. تقييم واحد فقط لكل طالب/دورة — إن وُجد استخدم PUT بدلاً من POST:
+     "You have already rated this course"
+
+
+==============================================================================
+6.11 CERTIFICATE   /api/Certificate   (Auth: Authorize) — لا POST من الفرونت
+==============================================================================
+
+GET /api/Certificate/my
+GET /api/Certificate/{id}   إن لم تكن للمستخدم الحالي → "Certificate not found"
+
+⚠️ الإصدار داخلي تلقائي فقط عند اكتمال الدورة 100%.
+⚠️ URL الشهادة وهمي (/certificates/{StudentId}_{CourseId}_{yyyyMMdd}.pdf) — لا يوجد توليد PDF فعلي حالياً.
+
+
+################################################################################
+7 — رحلات الواجهة الخاصة بالطالب
+################################################################################
+
+A) تسجيل طالب
+   POST register → رسالة "راجع بريدك" → confirm-email → login → احفظ token
+
+B) المتجر
+   GET Category → GET /Course?status=2&categoryId= → GET /Course/{id}
+   → GET /CourseSection?courseId= → GET /CourseLesson?sectionId=
+   → GET /CourseRating/course/{id}
+
+C) الشراء
+   اعرض Course.price (من السيرفر دائماً)
+   اختياري: GET /Coupon/validate للمعاينة
+   POST /Payment → افتح المحتوى مباشرة
+
+D) التعلم
+   GET /LessonProgress/course/{courseId}
+   POST /LessonProgress/complete لكل درس
+   عند courseCompleted=true: GET /Certificate/my + اعرض نموذج تقييم
+
+
+################################################################################
+8 — حالات شاشة الدورة
+################################################################################
+
+غير مسجّل        محتوى عام + زر تسجيل الدخول
+مسجّل غير ملتحق  زر "اشترِ" (إلا الدروس isFreePreview)
+ملتحق            الدروس + شريط تقدم
+100%             شارة "مكتمل" + رابط شهادة + نموذج تقييم
+
+Checkout:
+  السعر من السيرفر فقط | كوبون + معاينة | method من Enum
+  تأكيد → POST /Payment | إن "already enrolled" → اذهب مباشرة للمحتوى
+
+خطأ 401 → أعد توجيه لصفحة الدخول (JWT صالح ~ساعتين)
+
+
+################################################################################
+9 — رسائل الخطأ ذات الصلة بالطالب
+################################################################################
+
+Authentication required.
+Email not confirmed.
+Invalid credentials.
+Email already exists.
+Student already enrolled in this course
+Not enrolled in this course
+Coupon not found. / Coupon is not active. / Coupon has expired.
+Coupon usage limit has been exceeded.
+Minimum purchase amount is {X}.
+Course not found / Lesson not found
+You have already rated this course.
+You must be enrolled in this course to rate it.
+Rating must be between 1 and 5.
+Already completed
+Certificate not found.
+User not found.
+
+
+################################################################################
+10 — TypeScript Interfaces (طالب)
+################################################################################
+
+interface AuthEnvelope<T> {
+  success: boolean; message: string; data?: T; errors?: string[];
+}
+
+interface ApiEnvelope<T> {
+  data: T; succeeded: boolean; message: string; httpStatusCode: number;
+  errors?: string[] | null; modelErrors?: Record<string, string[]> | null;
+}
+
+interface PagedList<T> {
+  currentPage: number; totalPages: number; pageSize: number; totalCount: number;
+  hasPrevious: boolean; hasNext: boolean; items: T[];
+}
+
+interface LoginData { token: string; expiresAtUtc: string; }
+
+interface CourseCategoryDto {
+  id: string; code: string; nameAr: string; nameEn: string;
+  descriptionAr?: string | null; descriptionEn?: string | null;
+}
+
+interface CourseDto {
+  id: string; titleAr: string; titleEn: string; subtitleAr: string; subtitleEn: string;
+  descriptionAr: string; descriptionEn: string; categoryId: string;
+  level: 1 | 2 | 3; price: number; currency: string;
+  coverImageUrl: string; promoVideoUrl: string; estimatedDurationMinutes: number;
+  status: 1 | 2 | 3; instructorId: string;
+  averageRating: number; ratingsCount: number; enrollmentsCount: number;
+}
+
+interface CourseSectionDto {
+  id: string; courseId: string; titleAr: string; titleEn: string; order: number;
+}
+
+interface CourseLessonDto {
+  id: string; sectionId: string; titleAr: string; titleEn: string;
+  contentType: 1 | 2 | 3 | 4;
+  contentAr?: string | null; contentEn?: string | null; contentUrl?: string | null;
+  durationMinutes: number; order: number; isFreePreview: boolean;
+}
+
+interface CourseEnrollmentDto {
+  id: string; studentId: string; courseId: string;
+  status: 1 | 2 | 3 | 4; progressPercent: number;
+  completedOn?: string | null; paymentId?: string | null;
+}
+
+interface ValidateCouponResult {
+  isValid: boolean; discountType?: 1 | 2 | null;
+  value: number; discountAmount: number; finalAmount: number;
+  errorMessage?: string | null;
+}
+
+interface CreatePaymentDto {
+  courseId: string; couponCode?: string | null;
+  method: 1 | 2 | 3 | 4; provider: string; providerPaymentId: string; currency: string;
+}
+
+interface PaymentDto {
+  id: string; studentId: string; courseId: string;
+  courseTitleAr: string; courseTitleEn: string;
+  originalPrice: number; discountAmount: number; finalAmount: number;
+  currency: string; couponId?: string | null;
+  method: number; status: number; provider: string; providerPaymentId: string; createdOn: string;
+}
+
+interface ProgressResultDto {
+  progressPercent: number; isCompleted: boolean;
+  totalLessons: number; completedLessons: number; courseCompleted: boolean;
+}
+
+interface CourseProgressDto {
+  courseId: string; progressPercent: number; totalLessons: number; completedLessons: number;
+  sections: {
+    sectionId: string; titleAr: string; titleEn: string;
+    lessons: {
+      lessonId: string; titleAr: string; titleEn: string;
+      isCompleted: boolean; completedOn?: string | null; watchedSeconds: number;
+    }[];
+  }[];
+}
+
+interface CourseRatingDto {
+  id: string; courseId: string; studentId: string; studentName: string;
+  rating: number; comment?: string | null; createdOn: string;
+}
+
+interface CertificateDto {
+  id: string; studentId: string; studentName: string;
+  courseId: string; courseTitleAr: string; courseTitleEn: string;
+  certificateUrl: string; issuedOn: string;
+}
+
+
+################################################################################
+11 — مثال Fetch (طالب)
+################################################################################
+
+const API = 'http://localhost:5027';
+
+async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = localStorage.getItem('token');
+  const isForm = options.body instanceof FormData;
+  const res = await fetch(`${API}${path}`, {
+    ...options,
+    headers: {
+      ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  return res.json();
+}
+
+// دخول
+const login = await api<AuthEnvelope<LoginData>>('/api/Auth/login', {
+  method: 'POST', body: JSON.stringify({ email, password }),
+});
+if (login.success && login.data) localStorage.setItem('token', login.data.token);
+
+// دورات منشورة
+const courses = await api<ApiEnvelope<PagedList<CourseDto>>>(
+  '/api/Course?status=2&pageNumber=1&pageSize=10'
+);
+
+// شراء
+const pay = await api<ApiEnvelope<PaymentDto>>('/api/Payment', {
+  method: 'POST',
+  body: JSON.stringify({
+    courseId, couponCode: 'SALE20', method: 1,
+    provider: 'Mock', providerPaymentId: 'local-' + Date.now(), currency: 'SAR',
+  }),
+});
+
+// إكمال درس
+await api('/api/LessonProgress/complete', {
+  method: 'POST', body: JSON.stringify({ lessonId, watchedSeconds: 900 }),
+});
+
+
+################################################################################
+12 — فجوات مهمة تخص الطالب
+################################################################################
+
+1. لا بوابة دفع حقيقية — Payment.Status=Paid مباشرة بدون تحقق فعلي.
+2. شهادة URL وهمي بدون توليد PDF فعلي.
+3. isFreePreview قرار واجهة فقط — الـ API لا يمنع فعلياً جلب أي درس.
+4. POST /api/CourseEnrollment ما زال موجوداً تقنياً ويمكن أن يتجاوز مسار الشراء
+   — لا تستخدمه من واجهة الطالب أبداً؛ استخدم Payment فقط.
+5. Course/Category/Enrollment Controllers بلا [Authorize] على مستوى الـ Controller
+   (الحماية الفعلية داخل الـ Handlers فقط لعمليات الكتابة).
+
+
+################################################################################
+13 — قواعد ذهبية (طالب)
+################################################################################
+
+1. Auth افحص success | باقي الـ APIs افحص succeeded و httpStatusCode داخل JSON
+2. السعر دائماً من السيرفر (Course.price ثم Payment.finalAmount)
+3. شراء الطالب = POST /api/Payment فقط (وليس Enrollment)
+4. Validate كوبون = معاينة فقط ، الدفع = التطبيق الفعلي والاستهلاك
+5. التقدم من /LessonProgress فقط وليس من تعديل Enrollment يدوياً
+6. الشهادة تصدر تلقائياً عند 100% — لا يوجد إصدار يدوي
+7. تقييم واحد لكل طالب/دورة — إن وُجد استخدم PUT
+8. روابط الملفات نسبية — أضف Base URL يدوياً
+9. المتجر: status=2 يعني Published فقط
+10. بعد Soft Delete أزل العنصر من الواجهة
+11. JWT صلاحيته ~ساعتين — أعد تسجيل الدخول عند الانتهاء
+12. تأكيد الإيميل إلزامي قبل تفعيل الدخول
+13. أرسل كل الـ Enums كأرقام (integers) وليس نصوص
+14. pageSize أقصى 50
+
+================================================================================
+نهاية ملف منصة الطالب
+================================================================================

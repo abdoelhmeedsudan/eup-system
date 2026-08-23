@@ -4,6 +4,7 @@ using EuP.Domain.Entities.Application;
 using EuP.Persistent.Contexts;
 using EuP.Shared.Wrappers;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Net;
 
@@ -26,6 +27,20 @@ namespace EuP.Application.Features.CourseCategoryFeature.Commands.Create
         {
             try
             {
+                var codeExists = await _context.CourseCategories
+                    .AnyAsync(x => x.Code == request.body.Code && !x.IsDeleted, cancellationToken);
+
+                if (codeExists)
+                {
+                    _logger.LogWarning("CourseCategory with Code {Code} already exists", request.body.Code);
+                    return new Response<CourseCategoryDto>
+                    {
+                        Succeeded = false,
+                        Message = "A CourseCategory with this Code already exists",
+                        HttpStatusCode = HttpStatusCode.BadRequest
+                    };
+                }
+
                 var entity = _mapper.Map<CourseCategory>(request.body);
                 entity.CreatedBy = request.userId.ToString();
                 _context.CourseCategories.Add(entity);

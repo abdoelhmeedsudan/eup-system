@@ -381,7 +381,7 @@ namespace EuP.Api.Controllers
                     return Unauthorized(ApiResponse.ErrorResponse("Account is locked. Please try again later."));
                 }
 
-                var jwt = GenerateJwt(user);
+                var jwt = await GenerateJwtAsync(user);
                 _logger.LogInformation("User logged in successfully: {Email}", req.Email);
 
                 return Ok(ApiResponse<LoginResponse>.SuccessResponse(
@@ -528,7 +528,7 @@ namespace EuP.Api.Controllers
         }
 
         // ========================= JWT =========================
-        private JwtResult GenerateJwt(AppUser user)
+        private async Task<JwtResult> GenerateJwtAsync(AppUser user)
         {
             var issuer = _configuration["Jwt:ValidIssuer"];
             var audience = _configuration["Jwt:ValidAudience"];
@@ -547,6 +547,9 @@ namespace EuP.Api.Controllers
                 new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
                 new Claim(ClaimTypes.NameIdentifier, user.Id)
             };
+
+            var roles = await _userManager.GetRolesAsync(user);
+            claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var expires = DateTime.UtcNow.AddHours(expirationHours);

@@ -1,0 +1,494 @@
+================================================================================
+EuP — ADMIN PANEL REFERENCE (لوحة تحكم الأدمن والمدرّس)
+مستخرج من: FRONTEND_API_REPORT — تاريخ المصدر 2026-08-17
+النطاق: كل ما يحتاجه فرونت "لوحة الإدارة" (Admin + Instructor)
+================================================================================
+
+################################################################################
+1 — نظرة عامة
+################################################################################
+
+EuP منصة تعليم إلكتروني (LMS) لبيع وإدارة الدورات بالعربي والإنجليزي.
+
+الأدوار في هذه اللوحة:
+  Instructor  يُعيَّن من الأدمن. ينشئ ويدير دوراته فقط (أقسام، دروس).
+  Admin       حساب بذرة. إدارة شاملة: تصنيفات، كوبونات، تعيين مدرّسين،
+              ويمكنه أيضاً إدارة أي دورة بغض النظر عن المالك.
+
+تسلسل المحتوى الذي يديره المدرّس/الأدمن:
+  CourseCategory → Course → CourseSection → CourseLesson
+
+
+################################################################################
+2 — الاتصال والإعدادات
+################################################################################
+
+Base URL:                   http://localhost:5027
+Swagger:                    http://localhost:5027/swagger
+الملفات المرفوعة:          http://localhost:5027/uploads/{fileName}
+CORS:                       مفتوح لأي origin/method/header
+
+Headers:
+  JSON     Content-Type: application/json
+  Upload   multipart/form-data
+  Auth     Authorization: Bearer {token}
+
+JWT:
+  يصدر من POST /api/Auth/login (نفس مسار تسجيل دخول الطالب — لا يوجد لوحة دخول منفصلة)
+  مدة الصلاحية: 2 ساعات
+  Claims: sub/nameidentifier=UserId, email, name
+  ⚠️ لا يحتوي Role claims — انظر "فجوات مهمة" أدناه؛ هذا يؤثر مباشرة على
+     [Authorize(Roles="Admin")] المستخدم في Coupon و Admin Controllers.
+
+
+################################################################################
+3 — صيغ الاستجابة (لا تخلط بينهما)
+################################################################################
+
+A) AuthController + AdminController  →  ApiResponse
+{
+  "success": true,
+  "message": "...",
+  "data": { },
+  "errors": [ ]
+}
+
+B) باقي Controllers (Course, CourseCategory, Coupon...)  →  Response<T>
+غالباً HTTP 200 حتى لو فشلت العملية داخلياً. افحص succeeded و httpStatusCode.
+
+نجاح:
+{
+  "data": { }, "succeeded": true, "message": "Created Successfully",
+  "httpStatusCode": 201, "errors": null, "modelErrors": null
+}
+
+فشل داخلي:
+{
+  "data": null, "succeeded": false, "message": "Course not found", "httpStatusCode": 404
+}
+
+
+################################################################################
+4 — الترقيم Pagination
+################################################################################
+
+pageNumber افتراضي 1 | pageSize افتراضي 10 ، أقصى 50
+
+PagedList داخل data:
+{
+  "currentPage": 1, "totalPages": 5, "pageSize": 10, "totalCount": 47,
+  "hasPrevious": false, "hasNext": true, "items": [ ]
+}
+
+استثناء: GET /api/Coupon يرجع List وليس PagedList (لكن يدعم pageNumber/pageSize).
+
+
+################################################################################
+5 — الأدوار والصلاحيات
+################################################################################
+
+Seed Roles (ثابتة):
+  Admin       2301D884-221A-4E7D-B509-0113DCC043E1
+  Instructor  A1B2C3D4-E5F6-7890-ABCD-EF1234567890
+  Student     B2C3D4E5-F6A7-8901-BCDE-F12345678901
+
+حساب Admin الافتراضي (Seed):
+  Email:    Admin@gmail.com
+  Password: Admin@0489
+  Role:     Admin
+  UserId:   B22698B8-42A2-4115-9631-1C2D1E2AC5F7
+
+Register يضيف دور Student تلقائياً لأي مستخدم جديد.
+POST /api/Admin/assign-instructor يزيل Student ويضيف Instructor للمستخدم المحدد.
+لا توجد شاشة "تسجيل مدرّس" مباشرة — يسجّل كطالب عادي ثم يرفعه الأدمن.
+
+مصفوفة الحماية الخاصة بلوحة الإدارة:
+
+العملية                          Controller                  Handler
+Admin assign-instructor          Roles=Admin                 —
+Category CRUD                    بلا Authorize                بلا فحص دور (⚠️ مفتوحة فعلياً)
+Course GET                       بلا Authorize                Instructor يرى دوراته فقط
+Course Create/Update/Delete      بلا Authorize                Instructor أو Admin + ملكية الدورة
+Section/Lesson الكتابة           بلا Authorize                نفس ملكية الدورة
+Coupon CRUD                      Roles=Admin                  —
+FileAttachment                   بلا Authorize                CreatedBy من JWT إن وُجد
+
+
+################################################################################
+6 — Enums المستخدمة في اللوحة
+################################################################################
+
+CourseLevel:         1 Beginner | 2 Intermediate | 3 Advanced
+CourseStatus:         1 Draft | 2 Published | 3 Archived
+LessonContentType:   1 Video | 2 Text | 3 File | 4 Link
+DiscountType:        1 Percent (الخصم = السعر × value/100) | 2 FixedAmount (الخصم = value)
+
+
+################################################################################
+7 — Endpoints الخاصة بلوحة الإدارة
+################################################################################
+
+==============================================================================
+7.1 ADMIN   /api/Admin   (Auth: Roles=Admin)
+==============================================================================
+
+POST /api/Admin/assign-instructor
+Body: { userId }
+البزنس: إيجاد المستخدم → إزالة دور Student إن وُجد → إضافة دور Instructor
+Response: ApiResponse
+استخدام اللوحة: شاشة "تعيين مدرّس" تحتاج قائمة مستخدمين (لا يوجد endpoint جاهز
+لعرض كل المستخدمين — تحقق مع الباك اند إن كانت هذه الشاشة مطلوبة).
+
+
+==============================================================================
+7.2 COURSE CATEGORY   /api/CourseCategory   (Auth Controller: لا — إدارة كاملة)
+==============================================================================
+
+GET    /api/CourseCategory?pageNumber=&pageSize=&searchTerm=
+       بحث: NameAr أو NameEn
+GET    /api/CourseCategory/{id}
+POST   /api/CourseCategory          Body: CreateCourseCategoryDto
+PUT    /api/CourseCategory/{id}     Body: UpdateCourseCategoryDto (فيه Id)
+DELETE /api/CourseCategory/{id}     Response: Response<bool>
+
+البزنس:
+  Code فريد (عند التحديث يُستثنى السجل الحالي) →
+    خطأ: "A CourseCategory with this Code already exists"
+  Soft delete
+  لا حذف إن وُجدت دورات غير محذوفة →
+    "Cannot delete CourseCategory because it has associated courses..."
+  Seed الثابت: PROGRAMMING, BUSINESS, DESIGN
+
+⚠️ لا يوجد فحص دور فعلي على هذا الـ Controller حالياً — من الناحية التقنية
+   أي مستخدم مسجّل الدخول (أو حتى بدون توكن) يمكنه التعديل. يُنصح اللوحة
+   بإخفاء هذه الشاشة عن غير الأدمن حتى تُضاف الحماية من طرف الباك اند.
+
+
+==============================================================================
+7.3 COURSE   /api/Course   (إدارة كاملة — Instructor لدوراته / Admin للكل)
+==============================================================================
+
+GET    /api/Course?pageNumber=&pageSize=&searchTerm=&categoryId=&status=
+       Instructor يرى دوراته فقط تلقائياً (فلترة من الباك اند حسب JWT)
+       Admin يرى كل الدورات
+GET    /api/Course/{id}
+POST   /api/Course          Body: CreateCourseDto
+PUT    /api/Course/{id}     Body: UpdateCourseDto
+DELETE /api/Course/{id}
+
+البزنس Create:
+  1. يجب أن يكون Instructor أو Admin وإلا:
+     403 "Insufficient permissions." / "Authentication required"
+  2. InstructorId يُؤخذ دائماً من currentUser.Id — لا تُظهر حقل InstructorId
+     في فورم الإنشاء أصلاً؛ أي قيمة تُرسل فيه تُتجاهل
+  3. CreatedBy = نفس المستخدم الحالي
+
+البزنس Update:
+  1. الدورة موجودة وغير محذوفة وإلا Course not found
+  2. Admin يمكنه تعديل أي دورة / Instructor فقط دورته هو
+  3. InstructorId لا يتغيّر من الـ DTO أبداً
+  رسالة الملكية عند المخالفة: "You can only manage your own courses."
+
+البزنس Delete (soft):
+  نفس قواعد الملكية أعلاه
+  يُرفض إن وُجدت أقسام غير محذوفة تابعة للدورة
+  يُرفض إن وُجدت تسجيلات (Enrollments) غير محذوفة
+
+حقول للعرض فقط (لا تُرسل عند الإنشاء/التعديل):
+  averageRating, ratingsCount   تُحدَّث تلقائياً من التقييمات
+  enrollmentsCount              يزيد +1 تلقائياً عند كل عملية دفع ناجحة
+
+ملاحظة لواجهة الإدارة: لإظهار الدورة في متجر الطلاب يجب أن تكون
+Status = 2 (Published) — الدورات Draft/Archived لا تظهر هناك.
+
+
+==============================================================================
+7.4 COURSE SECTION   /api/CourseSection   (إدارة كاملة)
+==============================================================================
+
+GET    /api/CourseSection?pageNumber=&pageSize=&searchTerm=&courseId=
+GET    /api/CourseSection/{id}
+POST   /api/CourseSection          Body: { courseId, titleAr, titleEn, order }
+PUT    /api/CourseSection/{id}     Body: id + نفس الحقول
+DELETE /api/CourseSection/{id}
+
+البزنس:
+  كل قسم تابع لدورة واحدة فقط
+  الكتابة: Instructor يملك الدورة الأب أو Admin
+  حذف مرفوض إن وُجدت دروس تابعة غير محذوفة:
+    "Cannot delete CourseSection because it has associated lessons..."
+  الترتيب المعروض للطالب يعتمد على الحقل order — رتّب القائمة به في اللوحة
+
+
+==============================================================================
+7.5 COURSE LESSON   /api/CourseLesson   (إدارة كاملة)
+==============================================================================
+
+GET    /api/CourseLesson?pageNumber=&pageSize=&searchTerm=&sectionId=&contentType=
+GET    /api/CourseLesson/{id}
+POST   /api/CourseLesson          Body: CreateCourseLessonDto
+PUT    /api/CourseLesson/{id}     Body: UpdateCourseLessonDto
+DELETE /api/CourseLesson/{id}
+
+فورم الدرس حسب contentType المختار في اللوحة:
+  1 Video  حقل contentUrl (رابط الفيديو)
+  2 Text   حقلا contentAr / contentEn (نص طويل)
+  3 File   contentUrl أو ربط عبر FileAttachment/upload
+  4 Link   حقل contentUrl (رابط خارجي)
+
+البزنس:
+  الكتابة تتحقق من ملكية الدورة عبر Section → Course (نفس قواعد الأقسام)
+  isFreePreview مجرد Flag تعرضه الواجهة — لا يمنع فعلياً وصول أي مستخدم للدرس
+  Soft delete
+
+
+==============================================================================
+7.6 COURSE ENROLLMENT   /api/CourseEnrollment   (عرض/إدارة من اللوحة)
+==============================================================================
+
+GET    /api/CourseEnrollment?pageNumber=&pageSize=&courseId=&studentId=&status=
+GET    /api/CourseEnrollment/{id}
+PUT    /api/CourseEnrollment/{id}     لتعديل الحالة يدوياً إن لزم (استثناء إداري)
+DELETE /api/CourseEnrollment/{id}
+
+مفيد للوحة لعرض: عدد الطلاب الملتحقين بكل دورة، حالة كل التحاق، نسبة التقدم.
+⚠️ لا تستخدم POST هنا لإنشاء التحاق جديد يدوياً من اللوحة إلا لحالات استثنائية
+   موثّقة — المسار الطبيعي الوحيد هو عبر الدفع الفعلي من الطالب.
+Unique (StudentId, CourseId) — لا يمكن وجود التحاقين لنفس الطالب/الدورة.
+
+
+==============================================================================
+7.7 COUPON   /api/Coupon   (Auth: Roles=Admin بالكامل)
+==============================================================================
+
+GET    /api/Coupon?pageNumber=&pageSize=&searchTerm=&isActive=
+       يرجع List<CouponDto> (بحث بالكود contains) — ليس PagedList
+GET    /api/Coupon/{id}
+POST   /api/Coupon
+PUT    /api/Coupon/{id}     يضبط model.Id = id تلقائياً من الرابط
+DELETE /api/Coupon/{id}
+
+Create: يرفض كود مكرر (case-insensitive) →
+  "A coupon with this code already exists."
+  UsageCount يبدأ من 0 دائماً
+Update: يرفض تعارض الكود مع كوبون آخر
+Delete: soft delete
+
+⚠️ مهم لتصميم فورم الكوبون: CouponDto الحالي (المُرجَع من GET/المُرسَل في
+POST/PUT) لا يحتوي MaxUsageCount / UsageCount / MinPurchaseAmount رغم وجودها
+في قاعدة البيانات فعلياً. أي فورم في اللوحة لهذه الحقول لن يُحفظ حالياً
+حتى تُضاف إلى الـ DTO من طرف الباك اند — راجع معهم قبل بناء الشاشة الكاملة.
+
+حساب الخصم (للعرض في اللوحة فقط، الحساب الفعلي في السيرفر عند الدفع):
+  Percent:     discount = amount * value / 100
+  FixedAmount: discount = value
+
+
+==============================================================================
+7.8 FILE ATTACHMENT   /api/FileAttachment   (رفع صور/ملفات الدورات)
+==============================================================================
+
+POST /api/FileAttachment/upload
+  Form-Data: refId (Guid — مثلاً id الدورة أو الدرس) + files (قائمة ملفات)
+  إن لم تُرفق ملفات: HTTP 400 "At least one file is required."
+  تُحفظ في wwwroot/uploads وتُرجع روابط /uploads/{guid}{ext}
+
+GET /api/FileAttachment/by-ref/{refId}
+  كل المرفقات المرتبطة بسجل معيّن، غير المحذوفة، الأحدث أولاً
+
+DELETE /api/FileAttachment/{id}
+  soft delete فقط — ⚠️ الملف الفعلي يبقى على القرص (لا حذف فعلي حتى الآن)
+
+استخدام في اللوحة: رفع CoverImageUrl / PromoVideoUrl للدورة، أو مرفقات الدروس
+من نوع File — اربط refId بمعرّف الدورة/الدرس المناسب بعد إنشائه.
+
+
+################################################################################
+8 — رحلات واجهة الإدارة
+################################################################################
+
+E) المدرّس (Instructor)
+   1. تسجيل دخول عادي (نفس /api/Auth/login)
+   2. GET /api/Course → يرى دوراته فقط تلقائياً
+   3. CRUD كامل على Course / CourseSection / CourseLesson لدوراته فقط
+   4. لا حقل InstructorId يظهر في أي فورم — يُحدَّد تلقائياً من التوكن
+   5. عند محاولة تعديل دورة ليست له → خطأ 403 "You can only manage your own courses."
+
+F) الأدمن (Admin)
+   1. تسجيل دخول بحساب الأدمن (Admin@gmail.com)
+   2. CRUD كامل على CourseCategories
+   3. CRUD كامل على Coupons
+   4. POST /Admin/assign-instructor لترقية أي مستخدم إلى مدرّس
+   5. يمكنه أيضاً إدارة/حذف أي دورة (صلاحيات Instructor + كل الدورات)
+   6. يمكنه مراجعة Enrollments لأي طالب/دورة عبر GET /api/CourseEnrollment
+
+
+################################################################################
+9 — رسائل الخطأ ذات الصلة بلوحة الإدارة
+################################################################################
+
+Authentication required.
+Insufficient permissions.
+You can only manage your own courses.
+Course not found / Coupon not found / Lesson not found
+Cannot delete CourseCategory because it has associated courses...
+Cannot delete CourseSection because it has associated lessons...
+Cannot delete Course because it has associated sections/enrollments
+A coupon with this code already exists.
+A CourseCategory with this Code already exists
+At least one file is required.
+User not found.
+
+
+################################################################################
+10 — TypeScript Interfaces (لوحة الإدارة)
+################################################################################
+
+interface AuthEnvelope<T> {
+  success: boolean; message: string; data?: T; errors?: string[];
+}
+
+interface ApiEnvelope<T> {
+  data: T; succeeded: boolean; message: string; httpStatusCode: number;
+  errors?: string[] | null; modelErrors?: Record<string, string[]> | null;
+}
+
+interface PagedList<T> {
+  currentPage: number; totalPages: number; pageSize: number; totalCount: number;
+  hasPrevious: boolean; hasNext: boolean; items: T[];
+}
+
+interface LoginData { token: string; expiresAtUtc: string; }
+
+interface CourseCategoryDto {
+  id: string; code: string; nameAr: string; nameEn: string;
+  descriptionAr?: string | null; descriptionEn?: string | null;
+}
+
+interface CourseDto {
+  id: string; titleAr: string; titleEn: string; subtitleAr: string; subtitleEn: string;
+  descriptionAr: string; descriptionEn: string; categoryId: string;
+  level: 1 | 2 | 3; price: number; currency: string;
+  coverImageUrl: string; promoVideoUrl: string; estimatedDurationMinutes: number;
+  status: 1 | 2 | 3; instructorId: string;
+  averageRating: number; ratingsCount: number; enrollmentsCount: number;
+}
+
+interface CourseSectionDto {
+  id: string; courseId: string; titleAr: string; titleEn: string; order: number;
+}
+
+interface CourseLessonDto {
+  id: string; sectionId: string; titleAr: string; titleEn: string;
+  contentType: 1 | 2 | 3 | 4;
+  contentAr?: string | null; contentEn?: string | null; contentUrl?: string | null;
+  durationMinutes: number; order: number; isFreePreview: boolean;
+}
+
+interface CourseEnrollmentDto {
+  id: string; studentId: string; courseId: string;
+  status: 1 | 2 | 3 | 4; progressPercent: number;
+  completedOn?: string | null; paymentId?: string | null;
+}
+
+interface CouponDto {
+  id: string; code: string; discountType: 1 | 2;
+  value: number; expireOn?: string | null; isActive: boolean;
+  // ⚠️ لا يحتوي حالياً: maxUsageCount, usageCount, minPurchaseAmount
+}
+
+interface FileAttachmentDto {
+  id: string; refId: string; fileUrl: string;
+  fileName: string; fileExtension: string; createdOn: string;
+}
+
+
+################################################################################
+11 — مثال Fetch (لوحة الإدارة)
+################################################################################
+
+const API = 'http://localhost:5027';
+
+async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = localStorage.getItem('token');
+  const isForm = options.body instanceof FormData;
+  const res = await fetch(`${API}${path}`, {
+    ...options,
+    headers: {
+      ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  return res.json();
+}
+
+// إنشاء دورة (مدرّس أو أدمن)
+const created = await api<ApiEnvelope<CourseDto>>('/api/Course', {
+  method: 'POST',
+  body: JSON.stringify({
+    titleAr: 'دورة React', titleEn: 'React Course',
+    subtitleAr: '', subtitleEn: '',
+    descriptionAr: '...', descriptionEn: '...',
+    categoryId, level: 1, price: 199, currency: 'SAR',
+    coverImageUrl: '', promoVideoUrl: '',
+    estimatedDurationMinutes: 600, status: 1,
+  }),
+});
+
+// تعيين مدرّس (Admin فقط)
+await api('/api/Admin/assign-instructor', {
+  method: 'POST', body: JSON.stringify({ userId }),
+});
+
+// رفع صورة غلاف الدورة
+const form = new FormData();
+form.append('refId', courseId);
+form.append('files', coverFile);
+await fetch(`${API}/api/FileAttachment/upload`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${token}` },
+  body: form,
+});
+
+
+################################################################################
+12 — فجوات مهمة تخص لوحة الإدارة (يجب معرفتها قبل البناء)
+################################################################################
+
+1. ⚠️ JWT لا يحتوي Role claims — [Authorize(Roles="Admin")] المستخدم فعلياً
+   على Coupon و Admin Controllers قد يفشل حتى لو كان المستخدم Admin في قاعدة
+   البيانات. هذا يحتاج حل من الباك اند قبل الاعتماد الكامل على شاشات
+   الكوبونات والتعيين في الإنتاج.
+2. CourseCategory Controller بلا [Authorize] فعلياً — أي شخص يملك توكن (أو حتى
+   بدونه حسب الإعداد) يمكنه تعديل التصنيفات تقنياً. أخفِ الشاشة في الواجهة
+   واطلب حماية فعلية من الباك اند.
+3. Course/Enrollment/FileAttachment Controllers أيضاً بلا [Authorize] على
+   مستوى الـ Controller — الحماية الحقيقية فقط داخل منطق كل Handler.
+4. CouponDto لا يعرض MaxUsageCount / UsageCount / MinPurchaseAmount رغم وجودها
+   في قاعدة البيانات — فورم كوبون كامل يحتاج تحديث الـ DTO أولاً.
+5. لا يوجد endpoint واضح لعرض/بحث كل المستخدمين لاختيار من سيُصبح مدرّساً —
+   يحتاج توضيح من الباك اند لبناء شاشة "تعيين مدرّس" بشكل عملي.
+6. لا بوابة دفع حقيقية — أي أرقام مبيعات في لوحة الإدارة مبنية على بيانات
+   تجريبية وليست معاملات حقيقية.
+7. حذف مرفق (FileAttachment) لا يحذف الملف الفعلي من القرص (soft delete فقط).
+8. isFreePreview قرار عرض في الواجهة فقط ولا يُطبَّق فعلياً في الـ API.
+
+
+################################################################################
+13 — قواعد ذهبية (لوحة الإدارة)
+################################################################################
+
+1. Auth افحص success | باقي الـ APIs افحص succeeded و httpStatusCode
+2. لا تُظهر أو ترسل InstructorId في فورم إنشاء/تعديل الدورة — يُؤخذ من التوكن
+3. لا حذف تسلسلي دون تنظيف: احذف الدروس قبل القسم، والأقسام قبل الدورة
+4. أرسل كل الـ Enums كأرقام
+5. pageSize أقصى 50
+6. بعد Soft Delete أزل العنصر من قائمة اللوحة فوراً (لا يُحذف من DB فعلياً)
+7. روابط الملفات نسبية من السيرفر — أضف Base URL عند العرض
+8. JWT صلاحيته ~ساعتين — تعامل مع 401 بإعادة تسجيل الدخول
+9. راجع القسم 12 (الفجوات) قبل تفعيل أي شاشة اعتماداً كاملاً في الإنتاج
+
+================================================================================
+نهاية ملف لوحة الإدارة
+================================================================================

@@ -9,5 +9,7 @@ namespace EuP.Application.Dtos.CouponDtos
         public decimal Value { get; set; }
         public DateTime? ExpireOn { get; set; }
         public bool IsActive { get; set; } = true;
+        public int? MaxUsageCount { get; set; }
+        public decimal? MinPurchaseAmount { get; set; }
     }
 }

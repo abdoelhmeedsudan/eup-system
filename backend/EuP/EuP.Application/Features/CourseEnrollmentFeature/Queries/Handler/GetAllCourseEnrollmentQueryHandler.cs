@@ -31,7 +31,7 @@ namespace EuP.Application.Features.CourseEnrollmentFeature.Queries.Handler
             if (!string.IsNullOrWhiteSpace(request.Param.SearchTerm))
             {
                 var search = request.Param.SearchTerm.Trim();
-                // Search can be done on StudentId or CourseId if needed
+                query = query.Where(x => x.Course.TitleAr.Contains(search) || x.Course.TitleEn.Contains(search));
             }
 
             if (request.Param.CourseId.HasValue)

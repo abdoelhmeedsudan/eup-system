@@ -1,0 +1,1160 @@
+================================================================================
+EuP — BACKEND FULL REFERENCE (المرجع الكامل للباك اند)
+مستخرج من: FRONTEND_API_REPORT — تاريخ المصدر 2026-08-17
+المصدر: الكود الفعلي (EuP.Api / EuP.Application / EuP.Domain / EuP.Persistent)
+النطاق: كل شيء — البنية، قاعدة البيانات، كل الـ Endpoints، الصلاحيات، الفجوات
+================================================================================
+
+################################################################################
+الجزء 1 — نظرة عامة على النظام
+################################################################################
+
+EuP منصة تعليم إلكتروني (LMS) لبيع وإدارة الدورات بالعربي والإنجليزي.
+
+الأدوار:
+  Student     يُعطى تلقائياً عند التسجيل. يتصفح، يشتري، يتعلم، يقيّم، يأخذ شهادة.
+  Instructor  يُعيَّن من الأدمن. ينشئ ويدير دوراته فقط.
+  Admin       حساب بذرة. إدارة شاملة + كوبونات + تعيين مدرّسين.
+
+رحلة الطالب:
+  تسجيل → تأكيد الإيميل → دخول → تصفح → شراء (Payment)
+  → التحاق تلقائي (Enrollment) → مشاهدة دروس → إكمال درس
+  → تقدم 100% → شهادة تلقائية + تقييم
+
+تسلسل المحتوى:
+  CourseCategory → Course → CourseSection → CourseLesson
+
+تسلسل الطالب:
+  AppUser
+    ├── CourseEnrollment
+    ├── Payment
+    ├── LessonProgress
+    ├── CourseRating
+    └── CourseCertificate
+
+
+################################################################################
+الجزء 2 — الاتصال والإعدادات
+################################################################################
+
+Base URL (profile http):   http://localhost:5027
+Swagger:                   http://localhost:5027/swagger
+IIS Express:                http://localhost:9994
+الملفات المرفوعة:          http://localhost:5027/uploads/{fileName}
+قاعدة البيانات:            eup-db (SQL Server, Integrated Security)
+CORS:                      مفتوح لأي origin/method/header
+
+Headers:
+  JSON     Content-Type: application/json
+  Upload   multipart/form-data
+  Auth     Authorization: Bearer {token}
+
+JWT:
+  يصدر من POST /api/Auth/login
+  مدة الصلاحية: 2 ساعات
+  Claims في التوكن حالياً:
+    sub / nameidentifier = UserId (string)
+    email
+    name (UserName)
+  ⚠️ التوكن لا يحتوي Role claims.
+     فحوصات Instructor/Admin في الـ Handlers تتم من قاعدة البيانات عبر UserManager.
+     [Authorize(Roles="Admin")] على Coupon/Admin يحتاج Role داخل التوكن.
+
+
+################################################################################
+الجزء 3 — صيغ الاستجابة (لا تخلط بينهما)
+################################################################################
+
+A) AuthController + AdminController  →  ApiResponse
+{
+  "success": true,
+  "message": "...",
+  "data": { },
+  "errors": [ ]
+}
+
+Login data:
+{
+  "token": "eyJ...",
+  "expiresAtUtc": "2026-08-17T14:00:00Z"
+}
+
+B) باقي Controllers عبر BaseApiController.APIExecute  →  Response<T>
+غالباً HTTP 200 حتى لو فشلت العملية داخلياً. افحص succeeded و httpStatusCode داخل الجسم.
+
+نجاح:
+{
+  "data": { },
+  "succeeded": true,
+  "message": "Created Successfully",
+  "httpStatusCode": 201,
+  "errors": null,
+  "modelErrors": null
+}
+
+فشل داخلي:
+{
+  "data": null,
+  "succeeded": false,
+  "message": "Course not found",
+  "httpStatusCode": 404
+}
+
+Exception في السيرفر:
+  NotFoundException     → HTTP 404
+  ForbiddenAccessException → HTTP 403
+  أي Exception آخر      → HTTP 400
+  الجسم من نوع Response<int> و Data = 0
+
+
+################################################################################
+الجزء 4 — الترقيم Pagination
+################################################################################
+
+Query المشتركة:
+  pageNumber   افتراضي 1
+  pageSize     افتراضي 10 ، أقصى 50
+
+PagedList داخل data:
+{
+  "currentPage": 1,
+  "totalPages": 5,
+  "pageSize": 10,
+  "totalCount": 47,
+  "hasPrevious": false,
+  "hasNext": true,
+  "items": [ ]
+}
+
+استثناء: GET /api/Coupon يرجع List وليس PagedList، مع دعم pageNumber/pageSize.
+
+
+################################################################################
+الجزء 5 — الأدوار والصلاحيات كما في الكود
+################################################################################
+
+Seed Roles (ثابتة):
+  Admin       2301D884-221A-4E7D-B509-0113DCC043E1
+  Instructor  A1B2C3D4-E5F6-7890-ABCD-EF1234567890
+  Student     B2C3D4E5-F6A7-8901-BCDE-F12345678901
+
+حساب Admin الافتراضي:
+  Email:    Admin@gmail.com
+  Password: Admin@0489
+  Role:     Admin
+  UserId:   B22698B8-42A2-4115-9631-1C2D1E2AC5F7
+
+Register يضيف دور Student تلقائياً.
+POST /api/Admin/assign-instructor يزيل Student ويضيف Instructor.
+
+مصفوفة الحماية الحالية:
+
+العملية                          Controller                  Handler
+Auth                             مختلط                       داخل AuthController
+Admin assign-instructor          Roles=Admin                 —
+Category CRUD                    بلا Authorize               بلا فحص دور
+Course GET                       بلا Authorize               Instructor يرى دوراته فقط
+Course Create/Update/Delete      بلا Authorize               Instructor أو Admin + ملكية الدورة
+Section/Lesson الكتابة           بلا Authorize               نفس ملكية الدورة
+Enrollment CRUD                  بلا Authorize               بلا فحص دور
+Coupon CRUD                      Roles=Admin                 —
+Coupon validate                  Authorize                   —
+Payment POST / GET my            Authorize                   StudentId من JWT
+FileAttachment                   بلا Authorize               CreatedBy من JWT إن وُجد
+LessonProgress الكل              Authorize                   يجب Enrollment
+CourseRating GET                 AllowAnonymous              —
+CourseRating POST/PUT/DELETE     Authorize                   طالب مسجّل + تقييمه فقط
+Certificate                      Authorize                   شهادات المستخدم الحالي
+
+
+################################################################################
+الجزء 6 — Enums (أرسل أرقاماً)
+################################################################################
+
+CourseLevel
+  1 Beginner
+  2 Intermediate
+  3 Advanced
+
+CourseStatus
+  1 Draft
+  2 Published     للمتجر استخدم هذا
+  3 Archived
+
+LessonContentType
+  1 Video
+  2 Text
+  3 File
+  4 Link
+
+EnrollmentStatus
+  1 Active
+  2 Completed     عند ProgressPercent = 100
+  3 Cancelled
+  4 Refunded
+
+PaymentMethod
+  1 Card
+  2 Mada
+  3 ApplePay
+  4 GooglePay
+
+PaymentStatus
+  1 Pending
+  2 Paid          الحالة بعد CreatePayment
+  3 Failed
+  4 Refunded
+
+DiscountType
+  1 Percent       الخصم = السعر × value / 100
+  2 FixedAmount   الخصم = value
+
+
+################################################################################
+الجزء 7 — قاموس الكيانات والحقول (Database / Domain)
+################################################################################
+
+كل الكيانات التالية (ما عدا CourseCertificate و AppUser) ترث EntityBase:
+
+EntityBase
+  Id            Guid (أو نوع T)
+  CreatedOn     DateTime
+  CreatedBy     string إلزامي
+  ModifiedOn    DateTime?
+  ModifiedBy    string?
+  IsDeleted     bool افتراضي false
+  Query Filter: IsDeleted = false (ما عدا الشهادة)
+
+--------------------------------
+AppUser (Identity)
+--------------------------------
+  Id, Email, UserName, PasswordHash, EmailConfirmed, ... (Identity)
+  FullName      string
+  Navigation: Courses, Enrollments
+
+--------------------------------
+CourseCategory  جدول CourseCategories
+--------------------------------
+  Id            Guid PK
+  Code          string required unique max 50
+  NameAr        string required max 200
+  NameEn        string required max 200
+  DescriptionAr string?
+  DescriptionEn string?
+  Courses       قائمة دورات
+  Seed:
+    PROGRAMMING  البرمجة / Programming
+    BUSINESS     الأعمال / Business
+    DESIGN       التصميم / Design
+
+--------------------------------
+Course  جدول Courses
+--------------------------------
+  Id                        Guid PK
+  TitleAr / TitleEn         required max 300
+  SubtitleAr / SubtitleEn   max 500
+  DescriptionAr / En        required
+  CategoryId                Guid FK required  Restrict
+  Level                     CourseLevel
+  Price                     decimal(18,2)
+  Currency                  string max 10 default SAR
+  CoverImageUrl             string
+  PromoVideoUrl             string
+  EstimatedDurationMinutes  int
+  Status                    CourseStatus  indexed  default Draft
+  InstructorId              string required max 450  FK AppUser  Restrict
+  AverageRating             double   يُحدَّث من التقييمات
+  RatingsCount              int      يُحدَّث من التقييمات
+  EnrollmentsCount          int      يزيد عند الدفع
+  Sections / Enrollments    navigation
+
+--------------------------------
+CourseSection  جدول CourseSections
+--------------------------------
+  Id         Guid PK
+  CourseId   Guid FK
+  TitleAr    required max 200
+  TitleEn    required max 200
+  Order      int
+  Lessons    قائمة دروس
+
+--------------------------------
+CourseLesson  جدول CourseLessons
+--------------------------------
+  Id               Guid PK
+  SectionId        Guid FK  Cascade
+  TitleAr / TitleEn required max 200
+  ContentType      LessonContentType
+  ContentAr / En   nvarchar(max)?
+  ContentUrl       max 2000?
+  DurationMinutes  int
+  Order            int   index (SectionId, Order)
+  IsFreePreview    bool
+
+--------------------------------
+CourseEnrollment  جدول CourseEnrollments
+--------------------------------
+  Id               Guid PK
+  StudentId        string FK AppUser
+  CourseId         Guid FK Course
+  Status           EnrollmentStatus default Active
+  ProgressPercent  int
+  CompletedOn      DateTime?
+  PaymentId        Guid?
+  Unique: (StudentId, CourseId)
+
+--------------------------------
+Coupon  جدول Coupons
+--------------------------------
+  Id                 Guid PK
+  Code               required unique max 50
+  DiscountType       enum
+  Value              decimal
+  MaxUsageCount      int?   null = بلا حد
+  UsageCount         int    default 0
+  MinPurchaseAmount  decimal?
+  ExpireOn           DateTime?
+  IsActive           bool default true
+  Check: UsageCount <= COALESCE(MaxUsageCount, UsageCount)
+
+--------------------------------
+Payment  جدول Payments
+--------------------------------
+  Id                 Guid PK
+  StudentId          string FK
+  CourseId           Guid FK
+  OriginalPrice      decimal(18,2)
+  DiscountAmount     decimal
+  FinalAmount        decimal(18,2)
+  Currency           max 10
+  CouponId           Guid?
+  Method             PaymentMethod
+  Status             PaymentStatus default Pending
+  Provider           string
+  ProviderPaymentId  string
+
+--------------------------------
+FileAttachment  جدول FileAttachments
+--------------------------------
+  Id       Guid PK
+  RefId    Guid required indexed   أي سجل مرتبط
+  FileUrl  required max 2000
+
+--------------------------------
+LessonProgress  جدول LessonProgress
+--------------------------------
+  Id              Guid PK
+  StudentId       string max 450 FK
+  LessonId        Guid FK
+  IsCompleted     bool default false
+  CompletedOn     DateTime?
+  WatchedSeconds  int default 0
+  Unique: (StudentId, LessonId)
+
+--------------------------------
+CourseRating  جدول CourseRatings
+--------------------------------
+  Id         Guid PK
+  CourseId   Guid FK
+  StudentId  string max 450 FK
+  Rating     int  check 1..5
+  Comment    string? max 1000
+  Unique: (CourseId, StudentId)
+
+--------------------------------
+CourseCertificate  جدول CourseCertificates  (بدون soft delete)
+--------------------------------
+  Id              Guid PK
+  EnrollmentId    Guid FK
+  StudentId       string max 450 FK
+  CourseId        Guid FK
+  CertificateUrl  required max 2000
+  IssuedOn        DateTime
+  Unique: (StudentId, CourseId)
+
+
+################################################################################
+الجزء 8 — كل الـ DTOs كما في الكود
+################################################################################
+
+----- Auth (EuP.Api/Models) -----
+RegisterRequest:          fullName, email, password
+LoginRequest:              email, password
+ConfirmEmailRequest:      email, token
+ResendVerificationRequest: email
+ForgotPasswordRequest:    email, fullName?
+ResetPasswordRequest:     email, fullName?, codeOrToken, newPassword
+ChangePasswordRequest:    email, fullName?, currentPassword, newPassword
+LoginResponse:             token, expiresAtUtc
+AssignInstructorRequest:  userId
+
+----- CourseCategory -----
+CreateCourseCategoryDto:  code, nameAr, nameEn, descriptionAr?, descriptionEn?
+UpdateCourseCategoryDto:  id + نفس Create
+CourseCategoryDto:         id, code, nameAr, nameEn, descriptionAr?, descriptionEn?
+CourseCategoryParamDto:   pageNumber, pageSize, searchTerm?, isActive
+  ملاحظة: isActive موجود في Param وغير مستخدم في الـ Handler
+
+----- Course -----
+CreateCourseDto:
+  titleAr, titleEn, subtitleAr, subtitleEn, descriptionAr, descriptionEn,
+  categoryId, level, price, currency=SAR, coverImageUrl, promoVideoUrl,
+  estimatedDurationMinutes, status=Draft, instructorId
+  ⚠️ instructorId يُتجاهل في Create ويُستبدل بـ JWT user id
+UpdateCourseDto: id + نفس الحقول. instructorId لا يُحدَّث من الـ DTO
+CourseDto: كل الحقول أعلاه + averageRating, ratingsCount, enrollmentsCount
+CourseParamDto: pageNumber, pageSize, searchTerm?, categoryId?, status?
+
+----- CourseSection -----
+Create: courseId, titleAr, titleEn, order
+Update: id + نفس Create
+Dto:    id, courseId, titleAr, titleEn, order
+Param:  pageNumber, pageSize, searchTerm?, courseId?
+
+----- CourseLesson -----
+Create/Update/Dto:
+  id (update/dto), sectionId, titleAr, titleEn, contentType,
+  contentAr?, contentEn?, contentUrl?, durationMinutes, order, isFreePreview
+Param: pageNumber, pageSize, searchTerm?, sectionId?, contentType?
+
+----- CourseEnrollment -----
+Create: studentId, courseId, status=Active, paymentId?
+Update: id, studentId, courseId, status, progressPercent, completedOn?, paymentId?
+Dto:    id, studentId, courseId, status, progressPercent, completedOn?, paymentId?
+Param:  pageNumber, pageSize, searchTerm?, courseId?, studentId?, status?
+  ملاحظة: searchTerm غير مطبّق في الـ Handler
+
+----- Coupon -----
+Create/Update/Dto: id (update/dto), code, discountType, value, expireOn?, isActive
+Param: pageNumber, pageSize, searchTerm?, isActive?
+ValidateCouponResult:
+  isValid, discountType?, value, discountAmount, finalAmount, errorMessage?
+حقول Entity غير موجودة في DTO: MaxUsageCount, UsageCount, MinPurchaseAmount
+
+----- Payment -----
+CreatePaymentDto المستخدم فعلياً في API:
+  courseId, couponCode?, method, provider, providerPaymentId, currency=SAR
+PaymentDto:
+  id, studentId, courseId, courseTitleAr, courseTitleEn,
+  originalPrice, discountAmount, finalAmount, currency, couponId?,
+  method, status, provider, providerPaymentId, createdOn
+UpdatePaymentDto و PaymentParamDto موجودان في المشروع لكن لا يوجد
+Controller يستخدمهما حالياً (لا PUT/GET paged للدفع).
+
+----- FileAttachment -----
+UploadFileAttachmentsDto (داخلي بعد الرفع): refId, fileUrls[]
+FileAttachmentDto: id, refId, fileUrl, fileName, fileExtension, createdOn
+
+----- LessonProgress -----
+MarkLessonCompleteRequest (في Controller): lessonId, watchedSeconds
+ProgressResultDto: progressPercent, isCompleted, totalLessons, completedLessons, courseCompleted
+CourseProgressDto: courseId, progressPercent, totalLessons, completedLessons, sections[]
+SectionProgressDto: sectionId, titleAr, titleEn, lessons[]
+LessonProgressItemDto: lessonId, titleAr, titleEn, isCompleted, completedOn?, watchedSeconds
+
+----- CourseRating -----
+CreateCourseRatingDto: courseId, rating, comment?
+UpdateCourseRatingRequest (Controller): rating, comment?
+CourseRatingDto: id, courseId, studentId, studentName, rating, comment?, createdOn
+CourseRatingParamDto: pageNumber, pageSize, courseId
+
+----- Certificate -----
+CertificateDto:
+  id, studentId, studentName, courseId, courseTitleAr, courseTitleEn,
+  certificateUrl, issuedOn
+
+
+################################################################################
+الجزء 9 — كل الـ Endpoints مع البزنس
+################################################################################
+
+==============================================================================
+9.1 AUTH   /api/Auth
+==============================================================================
+
+POST /api/Auth/register
+Auth: لا
+Body: RegisterRequest
+البزنس:
+  1. رفض إذا الإيميل موجود
+  2. إنشاء مستخدم EmailConfirmed=false ، UserName=email
+  3. AddToRoleAsync("Student")
+  4. إرسال بريد تأكيد برابط confirm-email
+  5. لا دخول قبل التأكيد
+Response: ApiResponse رسالة نجاح
+
+POST /api/Auth/login
+Auth: لا
+Body: LoginRequest
+البزنس بالترتيب:
+  مستخدم موجود؟ كلمة مرور؟ EmailConfirmed؟ غير مقفل؟ ثم JWT
+أخطاء: 401 Invalid credentials / Email not confirmed / Account is locked
+Response: { token, expiresAtUtc }
+
+GET  /api/Auth/confirm-email?email=&token=
+POST /api/Auth/confirm-email   Body: { email, token }
+token بصيغة Base64Url من الإيميل
+إن كان مؤكداً مسبقاً: Email already confirmed
+
+POST /api/Auth/resend-verification   Body: { email }
+لا يكشف وجود الإيميل (رسالة عامة)
+
+POST /api/Auth/forgot-password   Body: { email, fullName? }
+لا يكشف وجود المستخدم. يرسل رابط إعادة التعيين إن وُجد
+
+GET /api/Auth/reset-password-link?email=&token=
+يرجع JSON للاختبار: { email, token }
+
+POST /api/Auth/reset-password
+Body: { email, fullName?, codeOrToken, newPassword }
+codeOrToken = Base64Url
+
+POST /api/Auth/change-password
+Auth: Bearer
+Body: { email, fullName?, currentPassword, newPassword }
+البزنس: email يجب أن يطابق مستخدم التوكن وإلا 403
+
+
+==============================================================================
+9.2 ADMIN   /api/Admin
+==============================================================================
+Auth: [Authorize(Roles="Admin")]
+
+POST /api/Admin/assign-instructor
+Body: { userId }
+البزنس: إيجاد المستخدم → إزالة Student إن وُجد → إضافة Instructor
+Response: ApiResponse
+
+
+==============================================================================
+9.3 COURSE CATEGORY   /api/CourseCategory
+==============================================================================
+Auth Controller: لا
+
+GET    /api/CourseCategory?pageNumber=&pageSize=&searchTerm=
+       Response: Response<PagedList<CourseCategoryDto>>
+       بحث: NameAr أو NameEn
+GET    /api/CourseCategory/{id}
+POST   /api/CourseCategory          Body: CreateCourseCategoryDto
+PUT    /api/CourseCategory/{id}     Body: UpdateCourseCategoryDto (فيه Id)
+DELETE /api/CourseCategory/{id}     Response: Response<bool>
+
+البزنس:
+  Code فريد (عند التحديث يُستثنى السجل الحالي)
+  Soft delete
+  لا حذف إن وُجدت دورات غير محذوفة:
+    Cannot delete CourseCategory because it has associated courses...
+  Seed: PROGRAMMING, BUSINESS, DESIGN
+
+
+==============================================================================
+9.4 COURSE   /api/Course
+==============================================================================
+Auth Controller: لا
+الحماية في الـ Handlers
+
+GET    /api/Course?pageNumber=&pageSize=&searchTerm=&categoryId=&status=
+       بحث: TitleAr/En + SubtitleAr/En
+       Instructor (وليس Admin) يرى دوراته فقط
+GET    /api/Course/{id}
+POST   /api/Course          Body: CreateCourseDto
+PUT    /api/Course/{id}     Body: UpdateCourseDto
+DELETE /api/Course/{id}
+
+البزنس Create:
+  1. يجب Instructor أو Admin وإلا 403 Insufficient permissions / Authentication required
+  2. InstructorId = currentUser.Id (تجاهل الـ DTO)
+  3. CreatedBy = نفس المستخدم
+
+البزنس Update:
+  1. الدورة موجودة وغير محذوفة
+  2. Admin أي دورة / Instructor فقط دورته
+  3. لا تحديث InstructorId من الـ DTO
+  رسالة الملكية: You can only manage your own courses.
+
+البزنس Delete (soft):
+  نفس الملكية
+  رفض إن وُجدت أقسام غير محذوفة
+  رفض إن وُجدت تسجيلات غير محذوفة
+
+حقول النظام لا تُرسل للإنشاء كمصدر حقيقة:
+  averageRating, ratingsCount من التقييمات
+  enrollmentsCount يزيد +1 عند Payment ناجح
+
+Frontend المتجر: GET /api/Course?status=2
+
+
+==============================================================================
+9.5 COURSE SECTION   /api/CourseSection
+==============================================================================
+
+GET    /api/CourseSection?pageNumber=&pageSize=&searchTerm=&courseId=
+GET    /api/CourseSection/{id}
+POST   /api/CourseSection          Body: CreateCourseSectionDto
+PUT    /api/CourseSection/{id}     Body: UpdateCourseSectionDto
+DELETE /api/CourseSection/{id}
+
+البزنس:
+  تابع لدورة واحدة
+  Create/Update/Delete: Instructor يملك الدورة أو Admin
+  Delete مرفوض إن وُجدت دروس:
+    Cannot delete CourseSection because it has associated lessons...
+  الترتيب بالحقل order
+
+
+==============================================================================
+9.6 COURSE LESSON   /api/CourseLesson
+==============================================================================
+
+GET    /api/CourseLesson?pageNumber=&pageSize=&searchTerm=&sectionId=&contentType=
+GET    /api/CourseLesson/{id}
+POST   /api/CourseLesson          Body: CreateCourseLessonDto
+PUT    /api/CourseLesson/{id}     Body: UpdateCourseLessonDto
+DELETE /api/CourseLesson/{id}
+
+عرض حسب contentType:
+  1 Video  شغّل contentUrl + أرسل watchedSeconds عند الإكمال
+  2 Text   اعرض contentAr/contentEn
+  3 File   رابط contentUrl أو مرفقات
+  4 Link   افتح contentUrl
+
+البزنس:
+  الكتابة عبر ملكية الدورة (Section → Course)
+  isFreePreview قرار واجهة فقط — الـ API لا يمنع جلب الدرس
+  Soft delete
+
+
+==============================================================================
+9.7 COURSE ENROLLMENT   /api/CourseEnrollment
+==============================================================================
+Auth Controller: لا
+
+GET    /api/CourseEnrollment?pageNumber=&pageSize=&courseId=&studentId=&status=
+GET    /api/CourseEnrollment/{id}
+POST   /api/CourseEnrollment          Body: CreateCourseEnrollmentDto
+PUT    /api/CourseEnrollment/{id}     Body: UpdateCourseEnrollmentDto
+DELETE /api/CourseEnrollment/{id}
+
+⚠️ للطالب العادي: لا تستخدم POST هنا.
+   الالتحاق الصحيح من POST /api/Payment فقط.
+
+Unique (StudentId, CourseId)
+
+التقدم لا يُحدَّث يدوياً في المسار الطبيعي.
+MarkLessonComplete يحدّث ProgressPercent، وعند 100%:
+  Status = Completed ، CompletedOn = UtcNow
+
+
+==============================================================================
+9.8 COUPON   /api/Coupon
+==============================================================================
+
+GET    /api/Coupon?pageNumber=&pageSize=&searchTerm=&isActive=     Roles=Admin
+       يرجع List<CouponDto> (بحث بالكود contains)
+GET    /api/Coupon/{id}                                            Roles=Admin
+POST   /api/Coupon                                                 Roles=Admin
+PUT    /api/Coupon/{id}                                            Roles=Admin  يضبط model.Id = id
+DELETE /api/Coupon/{id}                                            Roles=Admin
+GET    /api/Coupon/validate?code=&purchaseAmount=&courseId=        Authorize
+
+Create: رفض كود مكرر case-insensitive ، UsageCount=0
+Update: رفض تعارض الكود مع كوبون آخر
+Delete: soft delete
+
+Validate بالترتيب:
+  a. الكوبون موجود وغير محذوف (case-insensitive)
+  b. IsActive
+  c. ExpireOn null أو >= UtcNow
+  d. MaxUsageCount null أو UsageCount < MaxUsageCount
+  e. MinPurchaseAmount null أو PurchaseAmount >= MinPurchaseAmount
+  ثم حساب الخصم
+
+Validate للمعاينة فقط. الاستهلاك (UsageCount++) عند Payment.
+courseId في الـ query غير مستخدم حالياً في القواعد.
+
+حساب الخصم:
+  Percent:     discount = purchaseAmount * value / 100
+  FixedAmount: discount = value
+  final        = max(0, purchaseAmount - discount)
+
+
+==============================================================================
+9.9 PAYMENT   /api/Payment
+==============================================================================
+Auth: Authorize
+لا بوابة دفع حقيقية.
+
+POST /api/Payment
+Body CreatePaymentDto (بدون studentId — من JWT)
+
+خطوات Backend في SaveChanges واحد:
+  1. StudentId من التوكن وإلا Authentication required
+  2. تحميل الدورة وإلا Course not found
+  3. OriginalPrice = Course.Price (يتجاهل سعر الفرونت)
+  4. إن CouponCode:
+       كوبون نشط غير محذوف
+       تحقق انتهاء / حد استخدام / حد أدنى على OriginalPrice
+       حساب الخصم
+       UsageCount += 1
+  5. بدون كوبون: Discount=0 Final=OriginalPrice
+  6. إن Enrollment موجود: Student already enrolled in this course
+  7. Payment Status = Paid
+  8. Enrollment: Active, ProgressPercent=0, CompletedOn=null مرتبط بالدفع
+  9. Course.EnrollmentsCount += 1
+ 10. حفظ مرة واحدة
+
+GET /api/Payment/my
+مدفوعات المستخدم الحالي Include Course ترتيب CreatedOn تنازلي
+
+
+==============================================================================
+9.10 FILE ATTACHMENT   /api/FileAttachment
+==============================================================================
+
+POST /api/FileAttachment/upload
+  Form: refId (Guid) + files (قائمة ملفات)
+  إن لا ملفات: HTTP 400 "At least one file is required."
+  يحفظ في wwwroot/uploads ويعيد /uploads/{guid}{ext}
+  ثم يسجّل FileAttachment لكل رابط
+
+GET /api/FileAttachment/by-ref/{refId}
+  كل المرفقات غير المحذوفة، الأحدث أولاً
+  FileName و FileExtension مشتقان من URL
+
+DELETE /api/FileAttachment/{id}
+  soft delete — الملف يبقى على القرص
+
+عرض الملف: BaseURL + fileUrl
+
+
+==============================================================================
+9.11 LESSON PROGRESS   /api/LessonProgress
+==============================================================================
+Auth: Authorize على الـ Controller كله
+
+POST /api/LessonProgress/complete
+Body: { lessonId, watchedSeconds }
+
+البزنس:
+  1. JWT StudentId
+  2. الدرس موجود
+  3. القسم → CourseId
+  4. يجب Enrollment وإلا Not enrolled in this course
+  5. إن مكتمل مسبقاً: Already completed (نجاح)
+  6. إنشاء/تحديث LessonProgress مكتمل + CompletedOn + WatchedSeconds
+  7. ProgressPercent = completedLessons * 100 / totalLessons  (قسمة صحيحة)
+  8. تحديث Enrollment
+  9. إن 100%: Status=Completed + CompletedOn + IssueCertificateCommand داخلي
+
+GET /api/LessonProgress/course/{courseId}
+يتطلب Enrollment
+يرجع تفصيل الأقسام والدروس مع حالة الإكمال
+
+
+==============================================================================
+9.12 COURSE RATING   /api/CourseRating
+==============================================================================
+
+GET    /api/CourseRating/course/{courseId}?pageNumber=1&pageSize=10   عام PagedList
+POST   /api/CourseRating                                              Auth  CreateCourseRatingDto
+PUT    /api/CourseRating/{id}                                         Auth  { rating, comment? }
+DELETE /api/CourseRating/{id}                                         Auth
+
+Create:
+  1. مسجّل
+  2. rating 1–5 وإلا Rating must be between 1 and 5
+  3. يجب Enrollment وإلا You must be enrolled in this course to rate it
+  4. تقييم واحد: You have already rated this course
+  5. RatingsCount += 1
+     AverageRating = (oldAvg * oldCount + newRating) / newCount
+
+Update: تقييم المستخدم فقط
+  AverageRating = (oldAvg * count - oldRating + newRating) / count
+
+Delete soft:
+  RatingsCount -= 1
+  إن 0 → AverageRating = 0
+  وإلا (oldAvg * oldCount - deletedRating) / newCount
+
+
+==============================================================================
+9.13 CERTIFICATE   /api/Certificate
+==============================================================================
+Auth: Authorize
+لا POST من الفرونت. الإصدار داخلي عند اكتمال الدورة.
+
+GET /api/Certificate/my
+GET /api/Certificate/{id}   إن لم تكن للمستخدم الحالي → Certificate not found
+
+IssueCertificate داخلي:
+  إن وُجدت شهادة لنفس الطالب والدورة تُرجع (idempotent)
+  URL وهمي: /certificates/{StudentId}_{CourseId}_{yyyyMMdd}.pdf
+  لا توليد PDF فعلي
+  لا soft delete
+
+
+################################################################################
+الجزء 10 — قيود قاعدة البيانات
+################################################################################
+
+Category.Code unique
+Coupon.Code unique
+Enrollment unique (StudentId, CourseId)
+LessonProgress unique (StudentId, LessonId)
+CourseRating unique (CourseId, StudentId)
+Certificate unique (StudentId, CourseId)
+Coupon UsageCount <= MaxUsageCount إن وُجد حد
+Rating BETWEEN 1 AND 5
+Course.Price decimal(18,2)
+FileUrl max 2000
+Comment max 1000
+StudentId/InstructorId max 450
+PageSize max 50
+Password 6–100
+FullName 2–100
+
+
+################################################################################
+الجزء 11 — مخطط العلاقات
+################################################################################
+
+CourseCategory 1──< N Course
+AppUser(Instructor) 1──< N Course
+Course 1──< N CourseSection 1──< N CourseLesson
+
+AppUser(Student)
+  1──< N Enrollment     >── Course
+  1──< N Payment        >── Course
+  1──< N LessonProgress >── CourseLesson
+  1──< N CourseRating   >── Course
+  1──< N Certificate    >── Course
+
+Coupon 0..1 ──< Payment
+Payment 0..1 ── Enrollment.PaymentId
+FileAttachment.RefId → أي Guid
+
+
+################################################################################
+الجزء 12 — رحلات الواجهة (لكل الأدوار)
+################################################################################
+
+A) تسجيل طالب
+   POST register → رسالة راجع بريدك → confirm-email → login → احفظ token
+
+B) المتجر
+   GET Category
+   GET /Course?status=2&categoryId=
+   GET /Course/{id}
+   GET /CourseSection?courseId=
+   GET /CourseLesson?sectionId=
+   GET /CourseRating/course/{id}
+
+C) الشراء
+   اعرض Course.price
+   اختياري GET /Coupon/validate
+   POST /Payment
+   افتح المحتوى
+
+D) التعلم
+   GET /LessonProgress/course/{courseId}
+   POST /LessonProgress/complete
+   عند courseCompleted: GET /Certificate/my + نموذج تقييم
+
+E) المدرّس
+   GET /Course (دوراته)
+   CRUD Course / Section / Lesson
+   لا حقل InstructorId في الفورم
+
+F) الأدمن
+   CRUD Categories + Coupons
+   POST /Admin/assign-instructor
+
+
+################################################################################
+الجزء 13 — حالات الشاشات
+################################################################################
+
+صفحة الدورة:
+  غير مسجّل        محتوى عام + Login
+  مسجّل غير ملتحق  زر اشترِ (إلا isFreePreview)
+  ملتحق            دروس + شريط تقدم
+  100%             شارة مكتمل + شهادة + تقييم
+
+Checkout:
+  السعر من السيرفر فقط
+  كوبون + معاينة
+  method من Enum
+  تأكيد → POST Payment
+  already enrolled → اذهب للمحتوى
+
+خطأ 401 → login
+خطأ 403 للمدرّس → ليست دورته
+
+
+################################################################################
+الجزء 14 — رسائل الخطأ (الكل)
+################################################################################
+
+Authentication required.
+Email not confirmed.
+Invalid credentials.
+Email already exists.
+Student already enrolled in this course
+Not enrolled in this course
+Coupon not found.
+Coupon is not active.
+Coupon has expired.
+Coupon usage limit has been exceeded.
+Minimum purchase amount is {X}.
+You can only manage your own courses.
+Insufficient permissions.
+Course not found / Coupon not found / Lesson not found
+You have already rated this course.
+You must be enrolled in this course to rate it.
+Rating must be between 1 and 5.
+Already completed
+Cannot delete CourseCategory because it has associated courses...
+Cannot delete CourseSection because it has associated lessons...
+Cannot delete Course because it has associated sections/enrollments
+A coupon with this code already exists.
+A CourseCategory with this Code already exists
+Certificate not found.
+At least one file is required.
+User not found.
+
+
+################################################################################
+الجزء 15 — TypeScript (الكل)
+################################################################################
+
+interface AuthEnvelope<T> {
+  success: boolean;
+  message: string;
+  data?: T;
+  errors?: string[];
+}
+
+interface ApiEnvelope<T> {
+  data: T;
+  succeeded: boolean;
+  message: string;
+  httpStatusCode: number;
+  errors?: string[] | null;
+  modelErrors?: Record<string, string[]> | null;
+}
+
+interface PagedList<T> {
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  totalCount: number;
+  hasPrevious: boolean;
+  hasNext: boolean;
+  items: T[];
+}
+
+interface LoginData { token: string; expiresAtUtc: string; }
+
+interface CourseCategoryDto {
+  id: string; code: string; nameAr: string; nameEn: string;
+  descriptionAr?: string | null; descriptionEn?: string | null;
+}
+
+interface CourseDto {
+  id: string;
+  titleAr: string; titleEn: string;
+  subtitleAr: string; subtitleEn: string;
+  descriptionAr: string; descriptionEn: string;
+  categoryId: string;
+  level: 1 | 2 | 3;
+  price: number;
+  currency: string;
+  coverImageUrl: string;
+  promoVideoUrl: string;
+  estimatedDurationMinutes: number;
+  status: 1 | 2 | 3;
+  instructorId: string;
+  averageRating: number;
+  ratingsCount: number;
+  enrollmentsCount: number;
+}
+
+interface CourseSectionDto {
+  id: string; courseId: string; titleAr: string; titleEn: string; order: number;
+}
+
+interface CourseLessonDto {
+  id: string; sectionId: string; titleAr: string; titleEn: string;
+  contentType: 1 | 2 | 3 | 4;
+  contentAr?: string | null; contentEn?: string | null; contentUrl?: string | null;
+  durationMinutes: number; order: number; isFreePreview: boolean;
+}
+
+interface CourseEnrollmentDto {
+  id: string; studentId: string; courseId: string;
+  status: 1 | 2 | 3 | 4; progressPercent: number;
+  completedOn?: string | null; paymentId?: string | null;
+}
+
+interface CouponDto {
+  id: string; code: string; discountType: 1 | 2;
+  value: number; expireOn?: string | null; isActive: boolean;
+}
+
+interface ValidateCouponResult {
+  isValid: boolean; discountType?: 1 | 2 | null;
+  value: number; discountAmount: number; finalAmount: number;
+  errorMessage?: string | null;
+}
+
+interface CreatePaymentDto {
+  courseId: string; couponCode?: string | null;
+  method: 1 | 2 | 3 | 4; provider: string;
+  providerPaymentId: string; currency: string;
+}
+
+interface PaymentDto {
+  id: string; studentId: string; courseId: string;
+  courseTitleAr: string; courseTitleEn: string;
+  originalPrice: number; discountAmount: number; finalAmount: number;
+  currency: string; couponId?: string | null;
+  method: number; status: number;
+  provider: string; providerPaymentId: string; createdOn: string;
+}
+
+interface FileAttachmentDto {
+  id: string; refId: string; fileUrl: string;
+  fileName: string; fileExtension: string; createdOn: string;
+}
+
+interface ProgressResultDto {
+  progressPercent: number; isCompleted: boolean;
+  totalLessons: number; completedLessons: number; courseCompleted: boolean;
+}
+
+interface CourseProgressDto {
+  courseId: string; progressPercent: number;
+  totalLessons: number; completedLessons: number;
+  sections: {
+    sectionId: string; titleAr: string; titleEn: string;
+    lessons: {
+      lessonId: string; titleAr: string; titleEn: string;
+      isCompleted: boolean; completedOn?: string | null; watchedSeconds: number;
+    }[];
+  }[];
+}
+
+interface CourseRatingDto {
+  id: string; courseId: string; studentId: string; studentName: string;
+  rating: number; comment?: string | null; createdOn: string;
+}
+
+interface CertificateDto {
+  id: string; studentId: string; studentName: string;
+  courseId: string; courseTitleAr: string; courseTitleEn: string;
+  certificateUrl: string; issuedOn: string;
+}
+
+
+################################################################################
+الجزء 16 — مثال Fetch
+################################################################################
+
+const API = 'http://localhost:5027';
+
+async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = localStorage.getItem('token');
+  const isForm = options.body instanceof FormData;
+  const res = await fetch(`${API}${path}`, {
+    ...options,
+    headers: {
+      ...(isForm ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {}),
+    },
+  });
+  return res.json();
+}
+
+// دخول
+const login = await api<AuthEnvelope<LoginData>>('/api/Auth/login', {
+  method: 'POST',
+  body: JSON.stringify({ email, password }),
+});
+if (login.success && login.data) localStorage.setItem('token', login.data.token);
+
+// دورات منشورة
+const courses = await api<ApiEnvelope<PagedList<CourseDto>>>(
+  '/api/Course?status=2&pageNumber=1&pageSize=10'
+);
+
+// شراء
+const pay = await api<ApiEnvelope<PaymentDto>>('/api/Payment', {
+  method: 'POST',
+  body: JSON.stringify({
+    courseId,
+    couponCode: 'SALE20',
+    method: 1,
+    provider: 'Mock',
+    providerPaymentId: 'local-' + Date.now(),
+    currency: 'SAR',
+  }),
+});
+
+// إكمال درس
+await api('/api/LessonProgress/complete', {
+  method: 'POST',
+  body: JSON.stringify({ lessonId, watchedSeconds: 900 }),
+});
+
+// رفع ملفات
+const form = new FormData();
+form.append('refId', courseId);
+files.forEach(f => form.append('files', f));
+await fetch(`${API}/api/FileAttachment/upload`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${token}` },
+  body: form,
+});
+
+
+################################################################################
+الجزء 17 — فجوات الكود الحالي (مهم لكل الفرق)
+################################################################################
+
+1. JWT بلا Roles — [Authorize(Roles=Admin)] قد يفشل رغم أن المستخدم Admin في DB.
+2. Course/Category/Enrollment/FileAttachment Controllers بلا [Authorize].
+3. CouponDto لا يعرض MaxUsageCount / UsageCount / MinPurchaseAmount ولا Create/Update يرسلانها.
+4. لا بوابة دفع حقيقية.
+5. شهادة URL وهمي بدون PDF.
+6. حذف المرفق لا يحذف الملف من القرص.
+7. CourseCategoryParam.IsActive و Enrollment SearchTerm غير مستخدمين في Handler.
+8. isFreePreview قرار واجهة فقط.
+9. POST Enrollment ما زال موجوداً ويمكن أن يتجاوز مسار الشراء. للطالب استخدم Payment فقط.
+10. UpdatePaymentDto و PaymentParamDto بدون endpoints.
+11. Auth يستخدم success ، Business يستخدم succeeded.
+
+
+################################################################################
+الجزء 18 — قواعد ذهبية
+################################################################################
+
+1. Auth: افحص success     | Business: افحص succeeded و httpStatusCode داخل JSON
+2. السعر دائماً من السيرفر (Course.price ثم Payment.finalAmount)
+3. شراء الطالب = POST /api/Payment فقط
+4. Validate كوبون = معاينة ، الدفع = التطبيق والاستهلاك
+5. لا ترسل InstructorId كمصدر حقيقة عند الإنشاء
+6. التقدم من /LessonProgress وليس من تعديل Enrollment
+7. الشهادة تصدر وحدها عند 100%
+8. تقييم واحد لكل طالب/دورة — إن وُجد استخدم PUT
+9. روابط الملفات نسبية — أضف Base URL
+10. المتجر: status=2 Published
+11. بعد Soft Delete أزل العنصر من الواجهة
+12. JWT نحو ساعتين — أعد الدخول عند الانتهاء
+13. تأكيد الإيميل إلزامي قبل Login
+14. أرسل Enums كأرقام
+15. pageSize أقصى 50
+
+================================================================================
+نهاية ملف الباك اند الكامل
+================================================================================

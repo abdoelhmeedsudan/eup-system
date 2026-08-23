@@ -3,6 +3,7 @@ using EuP.Application.Features.CourseEnrollmentFeature.Commands.Create;
 using EuP.Application.Features.CourseEnrollmentFeature.Commands.Delete;
 using EuP.Application.Features.CourseEnrollmentFeature.Commands.Update;
 using EuP.Application.Features.CourseEnrollmentFeature.Queries.Query;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EuP.Api.Controllers
@@ -24,6 +25,7 @@ namespace EuP.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Post([FromBody] CreateCourseEnrollmentDto modle)
         {
             var userId = Guid.TryParse(CurrentUserId, out var parsedUserId) ? parsedUserId : Guid.Empty;
@@ -31,6 +33,7 @@ namespace EuP.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Put(Guid id, [FromBody] UpdateCourseEnrollmentDto model)
         {
             var userId = Guid.TryParse(CurrentUserId, out var parsedUserId) ? parsedUserId : Guid.Empty;
@@ -38,6 +41,7 @@ namespace EuP.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(Guid id)
         {
             var userId = Guid.TryParse(CurrentUserId, out var parsedUserId) ? parsedUserId : Guid.Empty;
