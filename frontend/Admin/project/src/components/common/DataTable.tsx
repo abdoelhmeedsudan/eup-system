@@ -1,3 +1,5 @@
+import { Eye, Pencil, Trash2 } from "lucide-react";
+
 export interface DataTableColumn<T> {
   key: string;
   label: string;
@@ -17,7 +19,7 @@ export function DataTable<T extends { id: string }>({ columns, data, loading, on
   if (loading) {
     return (
       <div className="text-center py-8">
-        <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+        <div className="w-16 h-16 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
         <p className="text-slate-600">جاري التحميل...</p>
       </div>
     );
@@ -63,32 +65,38 @@ export function DataTable<T extends { id: string }>({ columns, data, loading, on
                 ))}
                 {(onEdit || onDelete || onView) && (
                   <td className="px-6 py-4 whitespace-nowrap text-sm">
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-1.5">
                       {onView && (
                         <button
                           type="button"
                           onClick={() => onView(row)}
-                          className="text-blue-600 hover:text-blue-800 font-medium"
+                          title="عرض"
+                          aria-label="عرض"
+                          className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition"
                         >
-                          عرض
+                          <Eye className="w-4 h-4" />
                         </button>
                       )}
                       {onEdit && (
                         <button
                           type="button"
                           onClick={() => onEdit(row)}
-                          className="text-green-600 hover:text-green-800 font-medium"
+                          title="تعديل"
+                          aria-label="تعديل"
+                          className="p-2 rounded-lg text-primary-600 hover:bg-primary-50 hover:text-primary-700 transition"
                         >
-                          تعديل
+                          <Pencil className="w-4 h-4" />
                         </button>
                       )}
                       {onDelete && (
                         <button
                           type="button"
                           onClick={() => onDelete(row)}
-                          className="text-red-600 hover:text-red-800 font-medium"
+                          title="حذف"
+                          aria-label="حذف"
+                          className="p-2 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition"
                         >
-                          حذف
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       )}
                     </div>

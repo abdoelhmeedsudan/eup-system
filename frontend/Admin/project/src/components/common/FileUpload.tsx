@@ -131,7 +131,7 @@ export function FileUpload({
         className={`w-full flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed rounded-lg transition ${
           error || localError
             ? "border-red-400 text-red-600 hover:border-red-500"
-            : "border-slate-300 text-slate-600 hover:border-blue-400 hover:text-blue-600"
+            : "border-slate-300 text-slate-600 hover:border-primary-400 hover:text-primary-600"
         } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
       >
         {uploading ? (

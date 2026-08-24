@@ -26,7 +26,7 @@ function ProgressBar({ percent }: { percent: number }) {
     <div className="flex items-center gap-2 min-w-[140px]">
       <div className="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
         <div
-          className="h-full bg-blue-600 rounded-full transition-all"
+          className="h-full bg-primary-600 rounded-full transition-all"
           style={{ width: `${value}%` }}
         />
       </div>

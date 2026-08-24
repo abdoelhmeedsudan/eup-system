@@ -14,8 +14,8 @@ export function SettingsTab() {
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white rounded-xl shadow-lg p-6">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
-                <Globe className="w-5 h-5 text-blue-600" />
+              <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center">
+                <Globe className="w-5 h-5 text-primary-600" />
               </div>
               <h2 className="text-xl font-bold text-slate-800">الملف الشخصي</h2>
             </div>
@@ -51,7 +51,7 @@ export function SettingsTab() {
               </p>
 
               {message && (
-                <div className="px-4 py-3 rounded-lg text-sm bg-blue-50 text-blue-700 border border-blue-200">
+                <div className="px-4 py-3 rounded-lg text-sm bg-primary-50 text-primary-700 border border-primary-200">
                   {message}
                 </div>
               )}
@@ -109,7 +109,7 @@ export function SettingsTab() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl shadow-lg p-6 border border-blue-100">
+          <div className="bg-gradient-to-br from-primary-50 to-amber-50 rounded-xl shadow-lg p-6 border border-primary-100">
             <h3 className="font-bold text-slate-800 mb-2">معلومة</h3>
             <p className="text-sm text-slate-600">
               يمكنك تخصيص إعداداتك في أي وقت. التغييرات سيتم حفظها تلقائياً.
@@ -130,7 +130,7 @@ function ToggleOption({ label, defaultChecked = false }: { label: string; defaul
       <button
         onClick={() => setChecked(!checked)}
         className={`relative w-12 h-6 rounded-full transition-colors ${
-          checked ? 'bg-blue-600' : 'bg-slate-300'
+          checked ? 'bg-primary-600' : 'bg-slate-300'
         }`}
       >
         <span

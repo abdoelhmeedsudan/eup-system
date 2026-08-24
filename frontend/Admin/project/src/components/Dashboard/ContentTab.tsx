@@ -46,7 +46,7 @@ export function ContentTab() {
         <h1 className="text-3xl font-bold text-slate-800">إدارة المحتوى</h1>
         <button
           onClick={handleCreate}
-          className="flex items-center gap-2 bg-gradient-to-l from-blue-600 to-blue-700 text-white px-6 py-3 rounded-lg font-medium hover:from-blue-700 hover:to-blue-800 transition shadow-lg shadow-blue-500/30"
+          className="flex items-center gap-2 bg-gradient-to-l from-primary-600 to-primary-700 text-white px-6 py-3 rounded-lg font-medium hover:from-primary-700 hover:to-primary-800 transition shadow-lg shadow-primary-500/30"
         >
           <Plus className="w-5 h-5" />
           إضافة محتوى جديد
@@ -75,7 +75,7 @@ export function ContentTab() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleEdit(item)}
-                      className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                      className="p-2 text-primary-600 hover:bg-primary-50 rounded-lg transition"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
@@ -194,7 +194,7 @@ function ContentModal({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
               required
             />
           </div>
@@ -205,7 +205,7 @@ function ContentModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
-              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none resize-none"
             />
           </div>
 
@@ -214,7 +214,7 @@ function ContentModal({
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as 'published' | 'draft' | 'archived')}
-              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
             >
               <option value="draft">مسودة</option>
               <option value="published">منشور</option>
@@ -226,7 +226,7 @@ function ContentModal({
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-gradient-to-l from-blue-600 to-blue-700 text-white py-3 rounded-lg font-medium hover:from-blue-700 hover:to-blue-800 transition disabled:opacity-50"
+              className="flex-1 bg-gradient-to-l from-primary-600 to-primary-700 text-white py-3 rounded-lg font-medium hover:from-primary-700 hover:to-primary-800 transition disabled:opacity-50"
             >
               {loading ? 'جاري الحفظ...' : 'حفظ'}
             </button>

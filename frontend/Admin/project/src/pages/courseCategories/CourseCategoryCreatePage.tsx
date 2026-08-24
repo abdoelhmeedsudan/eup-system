@@ -7,6 +7,7 @@ import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { ApiError } from "../../utils/apiError";
 import { modelErrorsToFieldErrors } from "../../utils/formErrors";
+import { FormPageHeader, FormCard, FormSection, FormActions } from "../../components/common/FormView";
 
 export function CourseCategoryCreatePage() {
   const navigate = useNavigate();
@@ -80,19 +81,14 @@ export function CourseCategoryCreatePage() {
 
   return (
     <div dir="rtl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-800 mb-2">إضافة فئة جديدة</h1>
-        <p className="text-slate-600">املأ النموذج أدناه لإضافة فئة دورة جديدة</p>
-      </div>
+      <FormPageHeader title="إضافة فئة جديدة" subtitle="املأ النموذج أدناه لإضافة فئة دورة جديدة" onBack={() => navigate("/course-categories")} />
 
-      <div className="bg-white rounded-2xl  p-8  mb-8">
+      <FormCard>
         <form onSubmit={handleSubmit} className="space-y-6">
           <ErrorAlert message={error} onClose={() => setError("")} />
           <SuccessAlert message={success} onClose={() => setSuccess("")} />
 
-          <div className="bg-slate-50 p-4 rounded-lg mb-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">المعلومات الأساسية</h2>
-            
+          <FormSection title="المعلومات الأساسية">
             <FormInput
               label="الكود"
               name="code"
@@ -124,11 +120,9 @@ export function CourseCategoryCreatePage() {
                 placeholder="أدخل الاسم بالإنجليزية"
               />
             </div>
-          </div>
+          </FormSection>
 
-          <div className="bg-slate-50 p-4 rounded-lg">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">الوصف</h2>
-            
+          <FormSection title="الوصف">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TextareaInput
                 label="الوصف (عربي)"
@@ -150,26 +144,11 @@ export function CourseCategoryCreatePage() {
                 rows={5}
               />
             </div>
-          </div>
+          </FormSection>
 
-          <div className="flex gap-4 pt-6 border-t border-slate-200">
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 px-6 py-3 bg-gradient-to-l from-blue-600 to-blue-700 text-white rounded-lg font-medium hover:from-blue-700 hover:to-blue-800 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-blue-500/30"
-            >
-              {loading ? "جاري الحفظ..." : "حفظ"}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/course-categories")}
-              className="px-6 py-3 bg-slate-100 text-slate-700 rounded-lg font-medium hover:bg-slate-200 transition"
-            >
-              إلغاء
-            </button>
-          </div>
+          <FormActions onCancel={() => navigate("/course-categories")} submitting={loading} />
         </form>
-      </div>
+      </FormCard>
     </div>
   );
 }

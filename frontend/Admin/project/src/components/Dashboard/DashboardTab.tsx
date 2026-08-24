@@ -31,10 +31,10 @@ export function DashboardTab() {
   }
 
   const statCards = [
-    { label: 'إجمالي المحتوى', value: stats.totalContent, icon: FileText, color: 'from-blue-500 to-blue-600' },
+    { label: 'إجمالي المحتوى', value: stats.totalContent, icon: FileText, color: 'from-primary-500 to-primary-600' },
     { label: 'المحتوى المنشور', value: stats.publishedContent, icon: TrendingUp, color: 'from-green-500 to-green-600' },
     { label: 'المسودات', value: stats.draftContent, icon: Activity, color: 'from-amber-500 to-amber-600' },
-    { label: 'المستخدمين', value: stats.totalUsers, icon: Users, color: 'from-purple-500 to-purple-600' },
+    { label: 'المستخدمين', value: stats.totalUsers, icon: Users, color: 'from-stone-500 to-stone-600' },
   ];
 
   return (
@@ -88,7 +88,7 @@ export function DashboardTab() {
 function ActivityItem({ title, time }: { title: string; time: string }) {
   return (
     <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 transition">
-      <div className="w-2 h-2 rounded-full bg-blue-500"></div>
+      <div className="w-2 h-2 rounded-full bg-primary-500"></div>
       <div className="flex-1">
         <p className="text-slate-800 font-medium">{title}</p>
         <p className="text-slate-500 text-sm">{time}</p>

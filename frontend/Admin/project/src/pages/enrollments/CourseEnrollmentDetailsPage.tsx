@@ -7,6 +7,7 @@ import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { Loader } from "../../components/common/Loader";
 import { SelectInput } from "../../components/common/SelectInput";
 import { EnrollmentStatus, getEnrollmentStatusOptions } from "../../utils/enums";
+import { DetailPageHeader, DetailCard, DetailSection, DetailField } from "../../components/common/DetailView";
 
 function formatDate(value: string | null) {
   if (!value) return "—";
@@ -20,14 +21,14 @@ function formatDate(value: string | null) {
 function ProgressBar({ percent }: { percent: number }) {
   const value = Math.min(100, Math.max(0, percent ?? 0));
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex-1 h-3 bg-slate-200 rounded-full overflow-hidden max-w-md">
+    <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5">
+      <div className="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden max-w-md">
         <div
-          className="h-full bg-blue-600 rounded-full transition-all"
+          className="h-full bg-primary-600 rounded-full transition-all"
           style={{ width: `${value}%` }}
         />
       </div>
-      <span className="text-sm font-medium text-slate-700">{value}%</span>
+      <span className="text-sm font-semibold text-primary-700">{value}%</span>
     </div>
   );
 }
@@ -111,7 +112,7 @@ export function CourseEnrollmentDetailsPage() {
         <ErrorAlert message={error} />
         <button
           onClick={() => navigate("/enrollments")}
-          className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
         >
           العودة للقائمة
         </button>
@@ -121,34 +122,21 @@ export function CourseEnrollmentDetailsPage() {
 
   return (
     <div dir="rtl">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-slate-800">تفاصيل التسجيل</h1>
-        <button
-          onClick={() => navigate("/enrollments")}
-          className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition"
-        >
-          العودة للقائمة
-        </button>
-      </div>
+      <DetailPageHeader title="تفاصيل التسجيل" onBack={() => navigate("/enrollments")} />
 
       <ErrorAlert message={error} onClose={() => setError("")} />
       <SuccessAlert message={success} onClose={() => setSuccess("")} />
 
       {enrollment && (
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">معرف الطالب</h3>
-              <p className="text-lg text-slate-900 break-all">{enrollment.studentId}</p>
-            </div>
+        <DetailCard>
+          <DetailSection>
+            <DetailField label="معرف الطالب" value={enrollment.studentId} mono />
+            <DetailField label="الدورة" value={courseTitle || enrollment.courseId} />
+            <DetailField label="معرف الدفع" value={enrollment.paymentId || "—"} mono />
+            <DetailField label="تاريخ الإكمال" value={formatDate(enrollment.completedOn)} />
 
             <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">الدورة</h3>
-              <p className="text-lg text-slate-900">{courseTitle || enrollment.courseId}</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-2">الحالة</h3>
+              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">الحالة</h3>
               <div className="flex items-end gap-3">
                 <div className="flex-1 max-w-xs">
                   <SelectInput
@@ -162,7 +150,7 @@ export function CourseEnrollmentDetailsPage() {
                   type="button"
                   onClick={handleStatusSave}
                   disabled={savingStatus || !statusValue || parseInt(statusValue) === enrollment.status}
-                  className="px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition disabled:opacity-50 disabled:cursor-not-allowed font-medium"
                 >
                   {savingStatus ? "جاري الحفظ..." : "حفظ الحالة"}
                 </button>
@@ -172,27 +160,12 @@ export function CourseEnrollmentDetailsPage() {
               </p>
             </div>
 
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">معرف الدفع</h3>
-              <p className="text-lg text-slate-900 break-all">{enrollment.paymentId || "—"}</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">تاريخ الإكمال</h3>
-              <p className="text-lg text-slate-900">{formatDate(enrollment.completedOn)}</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">ID</h3>
-              <p className="text-lg text-slate-900 break-all">{enrollment.id}</p>
-            </div>
-
             <div className="md:col-span-2">
-              <h3 className="text-sm font-medium text-slate-500 mb-2">نسبة التقدم</h3>
+              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">نسبة التقدم</h3>
               <ProgressBar percent={enrollment.progressPercent} />
             </div>
-          </div>
-        </div>
+          </DetailSection>
+        </DetailCard>
       )}
     </div>
   );

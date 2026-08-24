@@ -33,7 +33,7 @@ export function UsersTab() {
         {users.map((user) => (
           <div key={user.id} className="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow">
             <div className="flex items-start justify-between mb-4">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-600 to-primary-400 flex items-center justify-center">
                 <User className="w-6 h-6 text-white" />
               </div>
               <RoleBadge role={user.role} />
@@ -64,7 +64,7 @@ export function UsersTab() {
 function RoleBadge({ role }: { role: string }) {
   if (role === 'admin') {
     return (
-      <span className="flex items-center gap-1 bg-gradient-to-l from-purple-100 to-pink-100 text-purple-700 px-3 py-1 rounded-full text-xs font-medium">
+      <span className="flex items-center gap-1 bg-gradient-to-l from-amber-100 to-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-medium">
         <Shield className="w-3 h-3" />
         مدير
       </span>

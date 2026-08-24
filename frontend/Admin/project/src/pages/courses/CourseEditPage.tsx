@@ -10,9 +10,10 @@ import { FileUpload } from "../../components/common/FileUpload";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
 import { Loader } from "../../components/common/Loader";
-import { getCourseLevelOptions, getCourseStatusOptions } from "../../utils/enums";
+import { getCourseLevelOptions, getCourseStatusOptions, getCurrencyOptions } from "../../utils/enums";
 import { ApiError } from "../../utils/apiError";
 import { modelErrorsToFieldErrors } from "../../utils/formErrors";
+import { FormPageHeader, FormCard, FormSection, FormActions } from "../../components/common/FormView";
 
 const URL_PATTERN = /^https?:\/\/.+/i;
 
@@ -215,20 +216,14 @@ export function CourseEditPage() {
 
   return (
     <div dir="rtl">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-slate-800 mb-2">تعديل الدورة</h1>
-        <p className="text-slate-600">قم بتعديل معلومات الدورة أدناه</p>
-      </div>
+      <FormPageHeader title="تعديل الدورة" subtitle="قم بتعديل معلومات الدورة أدناه" onBack={() => navigate("/courses")} />
 
-      <div className="bg-white rounded-2xl p-8 mb-8">
+      <FormCard>
         <form onSubmit={handleSubmit} className="space-y-6">
           <ErrorAlert message={error} onClose={() => setError("")} />
           <SuccessAlert message={success} onClose={() => setSuccess("")} />
 
-          {/* Basic Information */}
-          <div className="bg-slate-50 p-4 rounded-lg mb-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">المعلومات الأساسية</h2>
-
+          <FormSection title="المعلومات الأساسية">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormInput
                 label="العنوان (عربي)"
@@ -270,12 +265,9 @@ export function CourseEditPage() {
                 placeholder="أدخل العنوان الفرعي بالإنجليزية"
               />
             </div>
-          </div>
+          </FormSection>
 
-          {/* Description */}
-          <div className="bg-slate-50 p-4 rounded-lg mb-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">الوصف</h2>
-
+          <FormSection title="الوصف">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <TextareaInput
                 label="الوصف (عربي)"
@@ -297,12 +289,9 @@ export function CourseEditPage() {
                 rows={5}
               />
             </div>
-          </div>
+          </FormSection>
 
-          {/* Course Information */}
-          <div className="bg-slate-50 p-4 rounded-lg mb-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">معلومات الدورة</h2>
-
+          <FormSection title="معلومات الدورة">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <SelectInput
                 label="الفئة"
@@ -363,22 +352,20 @@ export function CourseEditPage() {
                 placeholder="السعر"
               />
 
-              <FormInput
+              <SelectInput
                 label="العملة"
                 name="currency"
                 value={formData.currency}
                 onChange={handleChange}
+                options={getCurrencyOptions()}
                 error={errors.currency}
                 required
-                placeholder="مثل: SAR, USD"
+                placeholder="اختر العملة"
               />
             </div>
-          </div>
+          </FormSection>
 
-          {/* Publishing */}
-          <div className="bg-slate-50 p-4 rounded-lg mb-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">النشر</h2>
-
+          <FormSection title="النشر">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <SelectInput
                 label="الحالة"
@@ -400,11 +387,9 @@ export function CourseEditPage() {
                 placeholder="https://example.com/video.mp4"
               />
             </div>
-          </div>
+          </FormSection>
 
-          {/* Cover Image */}
-          <div className="bg-slate-50 p-4 rounded-lg mb-6">
-            <h2 className="text-lg font-semibold text-slate-800 mb-4">صورة الغلاف</h2>
+          <FormSection title="صورة الغلاف">
             <FileUpload
               isImage
               accept="image/*"
@@ -415,26 +400,11 @@ export function CourseEditPage() {
               onUploaded={(url) => setFormData((prev) => ({ ...prev, coverImageUrl: url }))}
               onClear={() => setFormData((prev) => ({ ...prev, coverImageUrl: "" }))}
             />
-          </div>
+          </FormSection>
 
-          <div className="flex gap-4 pt-6 border-t border-slate-200">
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex-1 px-6 py-3 bg-gradient-to-l from-blue-600 to-blue-700 text-white rounded-lg font-medium hover:from-blue-700 hover:to-blue-800 transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-blue-500/30"
-            >
-              {saving ? "جاري الحفظ..." : "حفظ التغييرات"}
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate("/courses")}
-              className="px-6 py-3 bg-slate-100 text-slate-700 rounded-lg font-medium hover:bg-slate-200 transition"
-            >
-              إلغاء
-            </button>
-          </div>
+          <FormActions onCancel={() => navigate("/courses")} submitting={saving} submitLabel="حفظ التغييرات" />
         </form>
-      </div>
+      </FormCard>
     </div>
   );
 }

@@ -30,6 +30,12 @@ export const DiscountType: Record<number, string> = {
   2: "مبلغ ثابت",
 };
 
+export const CurrencyCode: Record<string, string> = {
+  SAR: "ريال سعودي (SAR)",
+  USD: "دولار أمريكي (USD)",
+  SDG: "جنيه سوداني (SDG)",
+};
+
 // Helper functions to get enum options for select inputs
 export const getCourseLevelOptions = () => {
   return Object.entries(CourseLevel).map(([value, label]) => ({
@@ -62,6 +68,13 @@ export const getEnrollmentStatusOptions = () => {
 export const getDiscountTypeOptions = () => {
   return Object.entries(DiscountType).map(([value, label]) => ({
     value: parseInt(value),
+    label,
+  }));
+};
+
+export const getCurrencyOptions = () => {
+  return Object.entries(CurrencyCode).map(([value, label]) => ({
+    value,
     label,
   }));
 };

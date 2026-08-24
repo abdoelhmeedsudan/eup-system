@@ -13,7 +13,7 @@ export function Loader({ size = "md", text = "جاري التحميل..." }: Loa
   return (
     <div className="flex flex-col items-center justify-center p-8">
       <div
-        className={`${sizeClasses[size] || sizeClasses.md} border-4 border-blue-600 border-t-transparent rounded-full animate-spin`}
+        className={`${sizeClasses[size] || sizeClasses.md} border-4 border-primary-600 border-t-transparent rounded-full animate-spin`}
       ></div>
       {text && <p className="mt-4 text-slate-600 font-medium">{text}</p>}
     </div>

@@ -5,6 +5,7 @@ import { courseSectionService } from "../../services/courseSectionService";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { Loader } from "../../components/common/Loader";
 import { LessonContentType } from "../../utils/enums";
+import { DetailPageHeader, DetailCard, DetailSection, DetailField, DetailLink, YesNoBadge } from "../../components/common/DetailView";
 
 export function CourseLessonDetailsPage() {
   const navigate = useNavigate();
@@ -54,7 +55,7 @@ export function CourseLessonDetailsPage() {
         <ErrorAlert message={error} />
         <button
           onClick={() => navigate("/course-lessons")}
-          className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
         >
           العودة للقائمة
         </button>
@@ -66,97 +67,45 @@ export function CourseLessonDetailsPage() {
 
   return (
     <div dir="rtl">
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-slate-800">تفاصيل الدرس</h1>
-        <div className="flex gap-2">
-          <button
-            onClick={() => navigate(`/course-lessons/${id}/edit`)}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
-          >
-            تعديل
-          </button>
-          <button
-            onClick={() => navigate("/course-lessons")}
-            className="px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition"
-          >
-            العودة للقائمة
-          </button>
-        </div>
-      </div>
+      <DetailPageHeader
+        title="تفاصيل الدرس"
+        onBack={() => navigate("/course-lessons")}
+        onEdit={() => navigate(`/course-lessons/${id}/edit`)}
+      />
 
       <ErrorAlert message={error} onClose={() => setError("")} />
 
       {lesson && (
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <DetailCard>
+          <DetailSection title="المعلومات الأساسية">
+            <DetailField label="العنوان (عربي)" value={lesson.titleAr} />
+            <DetailField label="العنوان (إنجليزي)" value={lesson.titleEn} />
+            <DetailField label="القسم" value={sectionTitle || lesson.sectionId} />
+            <DetailField label="الترتيب" value={lesson.order} />
+            <DetailField label="نوع المحتوى" value={(contentType !== undefined && LessonContentType[contentType]) || contentType} />
+            <DetailField label="المدة (دقيقة)" value={lesson.durationMinutes} />
             <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">الترتيب</h3>
-              <p className="text-lg text-slate-900">{lesson.order}</p>
+              <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">معاينة مجانية</h3>
+              <YesNoBadge value={!!lesson.isFreePreview} />
             </div>
+          </DetailSection>
 
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">القسم</h3>
-              <p className="text-lg text-slate-900">{sectionTitle || lesson.sectionId}</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">العنوان (عربي)</h3>
-              <p className="text-lg text-slate-900">{lesson.titleAr}</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">العنوان (إنجليزي)</h3>
-              <p className="text-lg text-slate-900">{lesson.titleEn}</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">نوع المحتوى</h3>
-              <p className="text-lg text-slate-900">{(contentType !== undefined && LessonContentType[contentType]) || contentType}</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">المدة (دقيقة)</h3>
-              <p className="text-lg text-slate-900">{lesson.durationMinutes}</p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">معاينة مجانية</h3>
-              <p className="text-lg text-slate-900">{lesson.isFreePreview ? "نعم" : "لا"}</p>
-            </div>
-
-            {(contentType === 1 || contentType === 3 || contentType === 4) && lesson.contentUrl && (
+          {(contentType === 1 || contentType === 3 || contentType === 4) && lesson.contentUrl && (
+            <DetailSection title="المحتوى">
               <div className="md:col-span-2">
-                <h3 className="text-sm font-medium text-slate-500 mb-1">رابط المحتوى</h3>
-                <a
-                  href={lesson.contentUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-lg text-blue-600 hover:underline break-all"
-                >
-                  {lesson.contentUrl}
-                </a>
+                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">رابط المحتوى</h3>
+                <DetailLink href={lesson.contentUrl} />
               </div>
-            )}
+            </DetailSection>
+          )}
 
-            {contentType === 2 && (
-              <>
-                <div className="md:col-span-2">
-                  <h3 className="text-sm font-medium text-slate-500 mb-1">المحتوى (عربي)</h3>
-                  <p className="text-lg text-slate-900 whitespace-pre-wrap">{lesson.contentAr}</p>
-                </div>
-                <div className="md:col-span-2">
-                  <h3 className="text-sm font-medium text-slate-500 mb-1">المحتوى (إنجليزي)</h3>
-                  <p className="text-lg text-slate-900 whitespace-pre-wrap">{lesson.contentEn}</p>
-                </div>
-              </>
-            )}
-
-            <div>
-              <h3 className="text-sm font-medium text-slate-500 mb-1">ID</h3>
-              <p className="text-lg text-slate-900">{lesson.id}</p>
-            </div>
-          </div>
-        </div>
+          {contentType === 2 && (
+            <DetailSection title="المحتوى">
+              <DetailField label="المحتوى (عربي)" value={lesson.contentAr} span />
+              <DetailField label="المحتوى (إنجليزي)" value={lesson.contentEn} span />
+            </DetailSection>
+          )}
+        </DetailCard>
       )}
     </div>
   );

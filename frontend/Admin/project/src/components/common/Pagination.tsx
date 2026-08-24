@@ -44,7 +44,7 @@ export function Pagination({
           <select
             value={pageSize}
             onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-            className="mx-2 px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="mx-2 px-2 py-1 border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             {pageSizeOptions.map((size) => (
               <option key={size} value={size}>

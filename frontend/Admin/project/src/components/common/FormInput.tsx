@@ -35,7 +35,7 @@ export function FormInput({
         onChange={onChange}
         placeholder={placeholder}
         disabled={disabled}
-        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition bg-white ${
+        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition bg-white ${
           error ? "border-red-500 focus:border-red-500 focus:ring-red-500" : "border-slate-300"
         } ${disabled ? "bg-slate-100 cursor-not-allowed" : "hover:border-slate-400"}`}
         {...props}

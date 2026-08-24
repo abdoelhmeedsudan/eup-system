@@ -118,7 +118,7 @@ export function InstructorListPage() {
           <button
             type="button"
             onClick={() => navigate("/instructors/create")}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+            className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition"
           >
             إضافة مدرّس جديد
           </button>

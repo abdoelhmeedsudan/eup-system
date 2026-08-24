@@ -1,4 +1,4 @@
-import { LayoutDashboard, FileText, Settings, LogOut, Users, FolderTree, BookOpen, Layers, PlayCircle, Ticket, UserCheck, Star, GraduationCap } from 'lucide-react';
+import { LayoutDashboard, FileText, Settings, LogOut, Users, FolderTree, BookOpen, Layers, PlayCircle, Ticket, UserCheck, GraduationCap } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ENABLE_LEGACY_SUPABASE_CONTENT } from '../../config/features';
@@ -22,7 +22,7 @@ export function Sidebar() {
   return (
     <div className="w-64 bg-gradient-to-b from-slate-800 to-slate-900 text-white h-screen fixed right-0 top-0 shadow-2xl flex flex-col">
       <div className="p-6 border-b border-slate-700 flex-shrink-0">
-        <h2 className="text-2xl font-bold bg-gradient-to-l from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+        <h2 className="text-2xl font-bold bg-gradient-to-l from-primary-300 to-amber-300 bg-clip-text text-transparent">
           لوحة التحكم
         </h2>
         <p className="text-slate-400 text-sm mt-1">{user?.name || user?.email}</p>
@@ -38,7 +38,7 @@ export function Sidebar() {
                 onClick={() => navigate(item.path)}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg mb-2 transition-all ${
                   isActive(item.path)
-                    ? 'bg-gradient-to-l from-blue-600 to-blue-700 shadow-lg shadow-blue-500/30'
+                    ? 'bg-gradient-to-l from-primary-600 to-primary-700 shadow-lg shadow-primary-500/30'
                     : 'hover:bg-slate-700/50'
                 }`}
               >
@@ -112,15 +112,6 @@ export function Sidebar() {
           >
             <GraduationCap className="w-5 h-5" />
             <span className="font-medium">المدرّسون</span>
-          </button>
-          <button
-            onClick={() => navigate('/course-ratings')}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
-              location.pathname.startsWith('/course-ratings') ? 'bg-slate-700/70' : 'hover:bg-slate-700/50'
-            }`}
-          >
-            <Star className="w-5 h-5" />
-            <span className="font-medium">تقييمات الدورات</span>
           </button>
           <button
             onClick={() => signOut()}
