@@ -130,7 +130,6 @@ export function CourseEnrollmentDetailsPage() {
       {enrollment && (
         <DetailCard>
           <DetailSection>
-            <DetailField label="معرف الطالب" value={enrollment.studentId} mono />
             <DetailField label="الدورة" value={courseTitle || enrollment.courseId} />
             <DetailField label="معرف الدفع" value={enrollment.paymentId || "—"} mono />
             <DetailField label="تاريخ الإكمال" value={formatDate(enrollment.completedOn)} />

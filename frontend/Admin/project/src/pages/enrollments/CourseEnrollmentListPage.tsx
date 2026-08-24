@@ -125,7 +125,6 @@ export function CourseEnrollmentListPage() {
   };
 
   const columns: DataTableColumn<CourseEnrollment>[] = [
-    { key: "studentId", label: "معرف الطالب" },
     {
       key: "courseId",
       label: "الدورة",
@@ -145,11 +144,6 @@ export function CourseEnrollmentListPage() {
       key: "completedOn",
       label: "تاريخ الإكمال",
       render: (value) => formatDate(value as string | null),
-    },
-    {
-      key: "paymentId",
-      label: "معرف الدفع",
-      render: (value) => (value as string | null) || "—",
     },
   ];
 
