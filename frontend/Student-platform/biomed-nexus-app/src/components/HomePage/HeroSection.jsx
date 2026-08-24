@@ -15,7 +15,7 @@ const HeroSection = () => {
                     {t('hero.desc')}
                 </p>
                 <div className="hero-actions">
-                    <button className="btn btn-primary">{t('hero.btn_courses')}</button>
+                    <Link to="/courses" className="btn btn-primary">{t('hero.btn_courses')}</Link>
                     <Link to="/register" className="btn btn-outline">{t('hero.btn_start')}</Link>
                 </div>
             </div>

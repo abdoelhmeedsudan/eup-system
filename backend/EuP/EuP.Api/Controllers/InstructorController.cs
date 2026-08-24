@@ -12,12 +12,14 @@ namespace EuP.Api.Controllers
     public class InstructorController : BaseApiController<InstructorController>
     {
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> Get([FromQuery] InstructorParamDto param)
         {
             return await APIExecute(new GetAllInstructorsQuery(param));
         }
 
         [HttpGet("{id}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetById(string id)
         {
             return await APIExecute(new GetInstructorByIdQuery(id));

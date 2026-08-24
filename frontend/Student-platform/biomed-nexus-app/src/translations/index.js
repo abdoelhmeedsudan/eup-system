@@ -1,5 +1,8 @@
 export const translations = {
     ar: {
+        common: {
+            back_home: "← العودة للرئيسية"
+        },
         hero: {
             title: "تعلّم هندسة المستقبل:\nالهندسة الطبية الحيوية",
             desc: "منصّة تعليمية متخصصة تقدم كورسات عملية في صيانة الأجهزة الطبية، معالجة الصور، والتكنولوجيا الحيوية بإشراف نخبة من المهندسين.",
@@ -9,6 +12,7 @@ export const translations = {
         search: {
             placeholder: "ابحث عن كورس (مثال: صيانة جهاز ECG)...",
             btn: "بحث",
+            all: "الكل",
             categories: ["أجهزة طبية", "صيانة وقائية", "معالجة صور طبية", "هندسة أنسجة", "ميكانيكا حيوية", "مشافي ذكية"]
         },
         courses: {
@@ -32,7 +36,10 @@ export const translations = {
                 }
             ],
             btn_enroll: "سجّل الآن",
-            student_label: "طالب"
+            student_label: "طالب",
+            levels: ["مبتدئ", "متوسط", "متقدم"],
+            loading: "جارٍ تحميل الكورسات...",
+            empty: "لا توجد كورسات متاحة حاليًا."
         },
         features: {
             title: "لماذا هذه المنصّة؟",
@@ -55,7 +62,8 @@ export const translations = {
         instructors: {
             title: "تعلّم من خبراء المجال",
             desc: "نخبة من المهندسين والدكاترة المتخصصين في التكنولوجيا الطبية.",
-            roles: ["بروفيسور هندسة طبية", "خصائية أجهزة مخبرية", "خبير نظم معلومات صحية"]
+            roles: ["بروفيسور هندسة طبية", "خصائية أجهزة مخبرية", "خبير نظم معلومات صحية"],
+            default_role: "مدرّس متخصص"
         },
         testimonials: {
             title: "ماذا يقول طلابنا؟",
@@ -110,10 +118,76 @@ export const translations = {
             confirm_password_label: "تأكيد كلمة المرور",
             confirm_password_placeholder: "أعد إدخال كلمة المرور",
             submit_btn: "تسجيل",
-            login_link: "لديك حساب بالفعل؟ تسجيل الدخول"
+            login_link: "لديك حساب بالفعل؟ تسجيل الدخول",
+            success: "تم إنشاء الحساب بنجاح! يرجى تفعيل بريدك الإلكتروني ثم تسجيل الدخول."
+        },
+        login: {
+            title: "تسجيل الدخول",
+            desc: "مرحبًا بعودتك، سجّل الدخول لمتابعة رحلتك التعليمية.",
+            email_label: "البريد الإلكتروني",
+            email_placeholder: "name@example.com",
+            password_label: "كلمة المرور",
+            password_placeholder: "أدخل كلمة المرور",
+            submit_btn: "تسجيل الدخول"
+        },
+        auth: {
+            tab_login: "تسجيل الدخول",
+            tab_register: "حساب جديد",
+            back_home: "العودة للرئيسية"
+        },
+        coursesPage: {
+            title: "تصفّح الكورسات",
+            desc: "استكشف جميع الكورسات المتاحة وفلترها حسب التخصص أو الكلمة المفتاحية.",
+            search_placeholder: "ابحث عن كورس بالاسم...",
+            search_btn: "بحث",
+            all_categories: "كل التصنيفات",
+            no_results: "لا توجد كورسات مطابقة لبحثك.",
+            prev: "السابق",
+            next: "التالي",
+            page: "صفحة",
+            of: "من",
+            results_count: "كورس متاح"
+        },
+        courseDetails: {
+            loading: "جارٍ تحميل تفاصيل الكورس...",
+            not_found: "لم يتم العثور على الكورس.",
+            back_to_courses: "← العودة لكل الكورسات",
+            curriculum_title: "محتوى الكورس",
+            no_sections: "لا يوجد محتوى منشور لهذا الكورس بعد.",
+            no_lessons: "لا توجد دروس في هذا القسم بعد.",
+            lessons_unit: "دروس",
+            duration_label: "المدة",
+            minutes_unit: "دقيقة",
+            free_preview: "معاينة مجانية",
+            content_video: "فيديو",
+            content_text: "نص",
+            content_file: "ملف",
+            content_link: "رابط",
+            enroll_btn: "سجّل في الكورس"
+        },
+        account: {
+            button_label: "حسابي",
+            title: "حسابي",
+            email_label: "البريد الإلكتروني",
+            logout_btn: "تسجيل الخروج",
+            my_courses_title: "الكورسات المسجّل بها",
+            no_courses: "لم تسجّل في أي كورس بعد.",
+            browse_courses: "تصفّح الكورسات",
+            progress_label: "التقدّم",
+            status_1: "نشط",
+            status_2: "مكتمل",
+            status_3: "ملغي",
+            status_4: "مسترجَع",
+            login_required: "يجب تسجيل الدخول لعرض هذه الصفحة.",
+            login_btn: "تسجيل الدخول",
+            loading: "جارٍ التحميل...",
+            view_course_btn: "عرض الكورس"
         }
     },
     en: {
+        common: {
+            back_home: "← Back to Home"
+        },
         hero: {
             title: "Learn Future Engineering:\nBiomedical Engineering",
             desc: "A specialized educational platform offering practical courses in medical device maintenance, image processing, and biotechnology under the supervision of elite engineers.",
@@ -123,6 +197,7 @@ export const translations = {
         search: {
             placeholder: "Search for a course (e.g., ECG maintenance)...",
             btn: "Search",
+            all: "All",
             categories: ["Medical Devices", "Preventive Maintenance", "Medical Imaging", "Tissue Engineering", "Biomechanics", "Smart Hospitals"]
         },
         courses: {
@@ -146,7 +221,10 @@ export const translations = {
                 }
             ],
             btn_enroll: "Enroll Now",
-            student_label: "Students"
+            student_label: "Students",
+            levels: ["Beginner", "Intermediate", "Advanced"],
+            loading: "Loading courses...",
+            empty: "No courses available right now."
         },
         features: {
             title: "Why Choose Us?",
@@ -169,7 +247,8 @@ export const translations = {
         instructors: {
             title: "Learn from Experts",
             desc: "Elite engineers and doctors specializing in medical technology.",
-            roles: ["Biomedical Engineering Professor", "Lab Equipment Specialist", "Health IS Expert"]
+            roles: ["Biomedical Engineering Professor", "Lab Equipment Specialist", "Health IS Expert"],
+            default_role: "Certified Instructor"
         },
         testimonials: {
             title: "What Our Students Say",
@@ -224,7 +303,70 @@ export const translations = {
             confirm_password_label: "Confirm Password",
             confirm_password_placeholder: "Re-enter your password",
             submit_btn: "Register",
-            login_link: "Already have an account? Login"
+            login_link: "Already have an account? Login",
+            success: "Account created successfully! Please verify your email, then log in."
+        },
+        login: {
+            title: "Login",
+            desc: "Welcome back! Log in to continue your learning journey.",
+            email_label: "Email Address",
+            email_placeholder: "name@example.com",
+            password_label: "Password",
+            password_placeholder: "Enter your password",
+            submit_btn: "Login"
+        },
+        auth: {
+            tab_login: "Login",
+            tab_register: "Create Account",
+            back_home: "Back to Home"
+        },
+        coursesPage: {
+            title: "Browse Courses",
+            desc: "Explore all available courses and filter by specialty or keyword.",
+            search_placeholder: "Search courses by name...",
+            search_btn: "Search",
+            all_categories: "All Categories",
+            no_results: "No courses match your search.",
+            prev: "Previous",
+            next: "Next",
+            page: "Page",
+            of: "of",
+            results_count: "courses available"
+        },
+        courseDetails: {
+            loading: "Loading course details...",
+            not_found: "Course not found.",
+            back_to_courses: "← Back to all courses",
+            curriculum_title: "Course Content",
+            no_sections: "No published content for this course yet.",
+            no_lessons: "No lessons in this section yet.",
+            lessons_unit: "lessons",
+            duration_label: "Duration",
+            minutes_unit: "min",
+            free_preview: "Free Preview",
+            content_video: "Video",
+            content_text: "Text",
+            content_file: "File",
+            content_link: "Link",
+            enroll_btn: "Enroll in this Course"
+        },
+        account: {
+            button_label: "My Account",
+            title: "My Account",
+            email_label: "Email Address",
+            logout_btn: "Log Out",
+            my_courses_title: "Enrolled Courses",
+            no_courses: "You haven't enrolled in any course yet.",
+            browse_courses: "Browse Courses",
+            progress_label: "Progress",
+            status_1: "Active",
+            status_2: "Completed",
+            status_3: "Cancelled",
+            status_4: "Refunded",
+            login_required: "You must log in to view this page.",
+            login_btn: "Login",
+            loading: "Loading...",
+            view_course_btn: "View Course"
         }
     }
 };

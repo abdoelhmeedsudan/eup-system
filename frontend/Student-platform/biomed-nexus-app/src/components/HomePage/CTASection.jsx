@@ -14,7 +14,7 @@ const CTASection = () => {
                 </p>
                 <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
                     <Link to="/register" className="btn btn-primary">{t('cta.btn_signup')}</Link>
-                    <button className="btn btn-outline">{t('cta.btn_browse')}</button>
+                    <Link to="/courses" className="btn btn-outline">{t('cta.btn_browse')}</Link>
                 </div>
             </div>
         </div>

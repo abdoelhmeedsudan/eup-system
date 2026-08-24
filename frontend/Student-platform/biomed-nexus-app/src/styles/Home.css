@@ -96,6 +96,18 @@
     color: var(--primary);
 }
 
+button.tag-btn {
+    font-family: inherit;
+    appearance: none;
+    outline: none;
+}
+
+.tag-btn.active {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
 /* Featured Courses */
 .courses-grid {
     display: grid;

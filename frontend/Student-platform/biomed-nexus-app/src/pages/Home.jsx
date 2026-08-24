@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import HeroSection from '../components/HomePage/HeroSection';
 import SearchSection from '../components/HomePage/SearchSection';
 import FeaturedCourses from '../components/HomePage/FeaturedCourses';
@@ -14,6 +14,8 @@ import RevealOnScroll from '../components/common/RevealOnScroll';
 import '../styles/Home.css';
 
 const Home = () => {
+    const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+
     return (
         <div className="home-page">
             <RevealOnScroll>
@@ -21,12 +23,15 @@ const Home = () => {
             </RevealOnScroll>
 
             <RevealOnScroll delay="100">
-                <SearchSection />
+                <SearchSection
+                    selectedCategoryId={selectedCategoryId}
+                    onSelectCategory={setSelectedCategoryId}
+                />
             </RevealOnScroll>
 
             <div style={{ marginTop: '3rem' }}>
                 <RevealOnScroll>
-                    <FeaturedCourses />
+                    <FeaturedCourses categoryId={selectedCategoryId} />
                 </RevealOnScroll>
 
                 <RevealOnScroll>
