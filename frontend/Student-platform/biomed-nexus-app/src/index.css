@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
 
 :root {
   /* Brand Colors */
@@ -36,7 +36,7 @@
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 
   /* Typography */
-  --font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+  --font-family: 'Cairo', system-ui, -apple-system, sans-serif;
   /* Arabic friendly font */
 
   font-family: var(--font-family);
@@ -108,7 +108,7 @@ section {
 }
 
 .section-title {
-  font-size: 2.25rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
   margin-bottom: 1rem;
   color: var(--text-main);
 }
@@ -136,10 +136,13 @@ section {
 .btn-primary {
   background-color: var(--primary);
   color: white;
+  box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.35);
 }
 
 .btn-primary:hover {
   background-color: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px -4px rgba(79, 70, 229, 0.45);
 }
 
 .btn-outline {
@@ -151,4 +154,15 @@ section {
 .btn-outline:hover {
   background-color: var(--primary);
   color: white;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 640px) {
+  section {
+    padding: 2.5rem 0;
+  }
+
+  .section-header {
+    margin-bottom: 2rem;
+  }
 }

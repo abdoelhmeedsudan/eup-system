@@ -14,7 +14,7 @@ export const LanguageProvider = ({ children }) => {
 
         // Update Font based on language
         if (language === 'ar') {
-            document.documentElement.style.setProperty('--font-family', "'Tajawal', system-ui, sans-serif");
+            document.documentElement.style.setProperty('--font-family', "'Cairo', system-ui, sans-serif");
         } else {
             document.documentElement.style.setProperty('--font-family', "system-ui, -apple-system, sans-serif");
         }

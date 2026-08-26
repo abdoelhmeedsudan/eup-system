@@ -7,12 +7,12 @@ const RevealOnScroll = ({ children, className = '', delay = 0 }) => {
     // Since useIntersectionObserver already handles the "trigger once" logic (via disconnect),
     // we can just use isIntersecting directly.
 
-    const delayClass = delay ? `delay - ${delay} ` : '';
+    const delayClass = delay ? `delay-${delay}` : '';
 
     return (
         <div
             ref={ref}
-            className={`animate - on - scroll ${isIntersecting ? 'animate-fade-up' : ''} ${delayClass} ${className} `}
+            className={`animate-on-scroll ${isIntersecting ? 'animate-fade-up' : ''} ${delayClass} ${className}`}
         >
             {children}
         </div>
