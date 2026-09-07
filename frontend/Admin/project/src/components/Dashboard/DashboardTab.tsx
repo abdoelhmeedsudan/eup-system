@@ -34,7 +34,7 @@ export function DashboardTab() {
     { label: 'إجمالي المحتوى', value: stats.totalContent, icon: FileText, color: 'from-primary-500 to-primary-600' },
     { label: 'المحتوى المنشور', value: stats.publishedContent, icon: TrendingUp, color: 'from-green-500 to-green-600' },
     { label: 'المسودات', value: stats.draftContent, icon: Activity, color: 'from-amber-500 to-amber-600' },
-    { label: 'المستخدمين', value: stats.totalUsers, icon: Users, color: 'from-stone-500 to-stone-600' },
+    { label: 'المستخدمين', value: stats.totalUsers, icon: Users, color: 'from-secondary-500 to-secondary-600' },
   ];
 
   return (

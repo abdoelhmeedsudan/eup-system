@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { courseLessonService } from "../../services/courseLessonService";
+import { courseService, type Course } from "../../services/courseService";
 import { courseSectionService, type CourseSection } from "../../services/courseSectionService";
 import { fileAttachmentService } from "../../services/fileAttachmentService";
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { TextareaInput } from "../../components/common/TextareaInput";
+import { HtmlPreviewFrame } from "../../components/common/HtmlPreviewFrame";
 import { FileUpload } from "../../components/common/FileUpload";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
@@ -42,9 +44,13 @@ function buildLessonDto(formData: typeof initialFormData) {
   };
 }
 
-function validateLessonForm(formData: typeof initialFormData, hasFileForUpload: boolean) {
+function validateLessonForm(formData: typeof initialFormData, hasFileForUpload: boolean, selectedCourseId: string) {
   const newErrors: Record<string, string> = {};
   const contentType = parseInt(formData.contentType);
+
+  if (!selectedCourseId) {
+    newErrors.courseId = "الدورة مطلوبة";
+  }
 
   if (!formData.sectionId) {
     newErrors.sectionId = "القسم مطلوب";
@@ -91,7 +97,20 @@ function validateLessonForm(formData: typeof initialFormData, hasFileForUpload: 
     }
   }
 
+  if (contentType === 5) {
+    if (!formData.contentAr.trim()) {
+      newErrors.contentAr = "كود المحاكي (HTML) مطلوب";
+    }
+  }
+
   return newErrors;
+}
+
+function getSectionPlaceholder(selectedCourseId: string, sectionsLoading: boolean, sectionsCount: number) {
+  if (!selectedCourseId) return "اختر الدورة أولاً";
+  if (sectionsLoading) return "جاري تحميل الأقسام...";
+  if (sectionsCount === 0) return "لا توجد أقسام لهذه الدورة";
+  return "اختر القسم";
 }
 
 interface ContentFieldsProps {
@@ -172,12 +191,45 @@ function renderContentFields({ contentType, formData, handleChange, errors, onFi
     );
   }
 
+  if (type === 5) {
+    return (
+      <>
+        <TextareaInput
+          label="كود المحاكي (HTML) - عربي"
+          name="contentAr"
+          value={formData.contentAr}
+          onChange={handleChange}
+          error={errors.contentAr}
+          required
+          rows={10}
+          style={{ fontFamily: "monospace", direction: "ltr", textAlign: "left" }}
+          placeholder="<!DOCTYPE html>..."
+        />
+        <HtmlPreviewFrame html={formData.contentAr} />
+
+        <TextareaInput
+          label="كود المحاكي (HTML) - إنجليزي (اختياري، يُستخدم نفس كود العربي إن تُرك فارغاً)"
+          name="contentEn"
+          value={formData.contentEn}
+          onChange={handleChange}
+          error={errors.contentEn}
+          rows={10}
+          style={{ fontFamily: "monospace", direction: "ltr", textAlign: "left" }}
+          placeholder="<!DOCTYPE html>..."
+        />
+      </>
+    );
+  }
+
   return null;
 }
 
 export function CourseLessonCreatePage() {
   const navigate = useNavigate();
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [selectedCourseId, setSelectedCourseId] = useState("");
   const [sections, setSections] = useState<CourseSection[]>([]);
+  const [sectionsLoading, setSectionsLoading] = useState(false);
   const [formData, setFormData] = useState(initialFormData);
   const [contentFile, setContentFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -186,15 +238,40 @@ export function CourseLessonCreatePage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    loadSections();
+    loadCourses();
   }, []);
 
-  const loadSections = async () => {
+  const loadCourses = async () => {
     try {
-      const response = await courseSectionService.getAll({ pageSize: 100 });
+      const response = await courseService.getAll({ pageSize: 100 });
+      setCourses(response.items || []);
+    } catch (err) {
+      console.error("Error loading courses:", err);
+    }
+  };
+
+  const loadSections = async (courseId: string) => {
+    setSectionsLoading(true);
+    try {
+      const response = await courseSectionService.getAll({ courseId, pageSize: 100 });
       setSections(response.items || []);
     } catch (err) {
       console.error("Error loading sections:", err);
+    } finally {
+      setSectionsLoading(false);
+    }
+  };
+
+  const handleCourseChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const courseId = e.target.value;
+    setSelectedCourseId(courseId);
+    setSections([]);
+    setFormData((prev) => ({ ...prev, sectionId: "" }));
+    setErrors((prev) => ({ ...prev, courseId: "", sectionId: "" }));
+    setError("");
+
+    if (courseId) {
+      loadSections(courseId);
     }
   };
 
@@ -216,7 +293,7 @@ export function CourseLessonCreatePage() {
     setError("");
     setSuccess("");
 
-    const newErrors = validateLessonForm(formData, !!contentFile);
+    const newErrors = validateLessonForm(formData, !!contentFile, selectedCourseId);
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) {
       setError("يرجى تصحيح الأخطاء في النموذج");
@@ -268,6 +345,17 @@ export function CourseLessonCreatePage() {
 
           <FormSection title="المعلومات الأساسية">
             <SelectInput
+              label="الدورة"
+              name="courseId"
+              value={selectedCourseId}
+              onChange={handleCourseChange}
+              options={courses.map((c) => ({ value: c.id, label: c.titleAr }))}
+              error={errors.courseId}
+              required
+              placeholder="اختر الدورة"
+            />
+
+            <SelectInput
               label="القسم"
               name="sectionId"
               value={formData.sectionId}
@@ -275,7 +363,8 @@ export function CourseLessonCreatePage() {
               options={sections.map((s) => ({ value: s.id, label: s.titleAr }))}
               error={errors.sectionId}
               required
-              placeholder="اختر القسم"
+              disabled={!selectedCourseId || sectionsLoading}
+              placeholder={getSectionPlaceholder(selectedCourseId, sectionsLoading, sections.length)}
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

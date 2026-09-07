@@ -40,8 +40,8 @@ export function Sidebar() {
     {
       title: 'إدارة الدورات',
       items: [
-        { path: '/courses', label: 'الدورات', icon: BookOpen },
         { path: '/course-categories', label: 'فئات الدورات', icon: FolderTree },
+        { path: '/courses', label: 'الدورات', icon: BookOpen },
         { path: '/course-sections', label: 'أقسام الدورات', icon: Layers },
         { path: '/course-lessons', label: 'دروس الدورات', icon: PlayCircle },
         { path: '/instructors', label: 'المدرّسون', icon: GraduationCap },

@@ -12,7 +12,7 @@ const Footer = () => {
                 <div className="footer-grid">
                     <div className="footer-col">
                         <h3>{t('footer.about_title')}</h3>
-                        <p style={{ color: '#9ca3af', lineHeight: '1.6' }}>
+                        <p style={{ color: 'var(--text-light)', lineHeight: '1.6' }}>
                             {t('footer.about_desc')}
                         </p>
                     </div>

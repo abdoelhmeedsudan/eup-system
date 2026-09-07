@@ -4,6 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { courseService } from '../services/courseService';
 import { courseSectionService } from '../services/courseSectionService';
 import { courseLessonService, LessonContentType } from '../services/courseLessonService';
+import HtmlPreviewFrame from '../components/common/HtmlPreviewFrame';
 import '../styles/Home.css';
 import '../styles/CourseDetails.css';
 
@@ -12,6 +13,7 @@ const CONTENT_ICON = {
     [LessonContentType.Text]: '📄',
     [LessonContentType.File]: '📁',
     [LessonContentType.Link]: '🔗',
+    [LessonContentType.Simulation]: '🧪',
 };
 
 const CourseDetails = () => {
@@ -23,6 +25,7 @@ const CourseDetails = () => {
     const [loading, setLoading] = useState(true);
     const [notFound, setNotFound] = useState(false);
     const [openSectionIds, setOpenSectionIds] = useState(new Set());
+    const [openLessonIds, setOpenLessonIds] = useState(new Set());
 
     useEffect(() => {
         let active = true;
@@ -77,6 +80,15 @@ const CourseDetails = () => {
             const next = new Set(prev);
             if (next.has(sectionId)) next.delete(sectionId);
             else next.add(sectionId);
+            return next;
+        });
+    };
+
+    const toggleLesson = (lessonId) => {
+        setOpenLessonIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(lessonId)) next.delete(lessonId);
+            else next.add(lessonId);
             return next;
         });
     };
@@ -176,8 +188,14 @@ const CourseDetails = () => {
                                             ) : (
                                                 section.lessons.map((lesson) => {
                                                     const lessonTitle = language === 'ar' ? lesson.titleAr : lesson.titleEn;
-                                                    return (
-                                                        <div key={lesson.id} className="lesson-row">
+                                                    const isSimulation = lesson.contentType === LessonContentType.Simulation;
+                                                    const simulationHtml = language === 'ar'
+                                                        ? (lesson.contentAr || lesson.contentEn)
+                                                        : (lesson.contentEn || lesson.contentAr);
+                                                    const isLessonOpen = openLessonIds.has(lesson.id);
+
+                                                    const lessonRowContent = (
+                                                        <>
                                                             <span className="lesson-main">
                                                                 <span className="lesson-icon" title={contentTypeLabel(lesson.contentType)}>
                                                                     {CONTENT_ICON[lesson.contentType] ?? '📄'}
@@ -189,9 +207,39 @@ const CourseDetails = () => {
                                                                     </span>
                                                                 )}
                                                             </span>
-                                                            <span className="lesson-duration">
-                                                                {lesson.durationMinutes} {t('courseDetails.minutes_unit')}
+                                                            <span className="lesson-main" style={{ flexShrink: 0, gap: '0.5rem' }}>
+                                                                {isSimulation && (
+                                                                    <span className="lesson-duration">
+                                                                        {isLessonOpen ? t('courseDetails.close_simulation') : t('courseDetails.open_simulation')}
+                                                                    </span>
+                                                                )}
+                                                                <span className="lesson-duration">
+                                                                    {lesson.durationMinutes} {t('courseDetails.minutes_unit')}
+                                                                </span>
                                                             </span>
+                                                        </>
+                                                    );
+
+                                                    return (
+                                                        <div key={lesson.id} className="curriculum-lesson">
+                                                            {isSimulation ? (
+                                                                <button
+                                                                    type="button"
+                                                                    className="lesson-row lesson-row-clickable"
+                                                                    onClick={() => toggleLesson(lesson.id)}
+                                                                    aria-expanded={isLessonOpen}
+                                                                >
+                                                                    {lessonRowContent}
+                                                                </button>
+                                                            ) : (
+                                                                <div className="lesson-row">{lessonRowContent}</div>
+                                                            )}
+
+                                                            {isSimulation && isLessonOpen && (
+                                                                <div className="lesson-simulation-panel">
+                                                                    <HtmlPreviewFrame html={simulationHtml} title={lessonTitle} />
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     );
                                                 })

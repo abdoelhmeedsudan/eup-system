@@ -17,8 +17,8 @@
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 55%, #fdf2f8 100%);
-    border: 1px solid rgba(79, 70, 229, 0.08);
+    background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 55%, #eff6ff 100%);
+    border: 1px solid rgba(37, 99, 235, 0.08);
     border-radius: var(--radius-lg);
     padding: 2.5rem;
     margin-top: 1.5rem;
@@ -38,7 +38,7 @@
 .course-hero::before {
     width: 260px;
     height: 260px;
-    background: radial-gradient(circle, rgba(79, 70, 229, 0.3), transparent 70%);
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.3), transparent 70%);
     top: -100px;
     inset-inline-end: -60px;
 }
@@ -46,7 +46,7 @@
 .course-hero::after {
     width: 220px;
     height: 220px;
-    background: radial-gradient(circle, rgba(236, 72, 153, 0.25), transparent 70%);
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.25), transparent 70%);
     bottom: -100px;
     inset-inline-start: -60px;
 }
@@ -107,7 +107,7 @@
     font-weight: 800;
     padding: 0.5rem 1.25rem;
     border-radius: 2rem;
-    box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+    box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.45);
     margin-inline-start: auto;
 }
 
@@ -146,7 +146,7 @@
 
 .curriculum-section:hover {
     box-shadow: var(--shadow-md);
-    border-color: rgba(79, 70, 229, 0.15);
+    border-color: rgba(37, 99, 235, 0.15);
 }
 
 .curriculum-section-header {
@@ -203,7 +203,7 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.85rem 1.4rem;
-    border-top: 1px solid #f3f4f6;
+    border-top: 1px solid var(--bg-section);
     transition: background 0.2s ease;
 }
 
@@ -256,6 +256,24 @@
     color: var(--text-light);
     font-size: 0.875rem;
     white-space: nowrap;
+}
+
+.lesson-row-clickable {
+    width: 100%;
+    background: transparent;
+    border: none;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.lesson-simulation-panel {
+    padding: 0 1.4rem 1rem;
+    border-top: 1px solid var(--bg-section);
+}
+
+.lesson-simulation-panel > * {
+    margin-top: 0.85rem;
 }
 
 .no-content-msg {

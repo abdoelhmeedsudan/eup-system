@@ -8,4 +8,5 @@ export const LessonContentType = {
   Text: 2,
   File: 3,
   Link: 4,
+  Simulation: 5,
 };

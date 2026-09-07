@@ -8,7 +8,7 @@ const inputStyle = {
     width: '100%',
     padding: '0.75rem',
     borderRadius: 'var(--radius-md)',
-    border: '1px solid #d1d5db',
+    border: '1px solid #cbd5e1',
     fontSize: '1rem',
     fontFamily: 'inherit'
 };
@@ -120,7 +120,7 @@ const Auth = () => {
                 maxWidth: '500px',
                 width: '100%'
             }}>
-                <div style={{ display: 'flex', marginBottom: '2rem', borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid #d1d5db' }}>
+                <div style={{ display: 'flex', marginBottom: '2rem', borderRadius: 'var(--radius-md)', overflow: 'hidden', border: '1px solid #cbd5e1' }}>
                     <button
                         type="button"
                         onClick={() => switchTab('login')}
@@ -163,7 +163,7 @@ const Auth = () => {
                 {error && (
                     <div style={{
                         padding: '0.75rem', marginBottom: '1rem', borderRadius: 'var(--radius-md)',
-                        backgroundColor: '#fee2e2', border: '1px solid #fecaca', color: '#dc2626', fontSize: '0.875rem'
+                        backgroundColor: '#fee2e2', border: '1px solid #fecaca', color: 'var(--danger)', fontSize: '0.875rem'
                     }}>
                         {error}
                     </div>
@@ -172,7 +172,7 @@ const Auth = () => {
                 {success && (
                     <div style={{
                         padding: '0.75rem', marginBottom: '1rem', borderRadius: 'var(--radius-md)',
-                        backgroundColor: '#dcfce7', border: '1px solid #bbf7d0', color: '#16a34a', fontSize: '0.875rem'
+                        backgroundColor: '#dcfce7', border: '1px solid #bbf7d0', color: 'var(--success)', fontSize: '0.875rem'
                     }}>
                         {success}
                     </div>

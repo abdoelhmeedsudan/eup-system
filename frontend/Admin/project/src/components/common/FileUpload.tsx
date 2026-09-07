@@ -21,6 +21,7 @@ interface FileUploadProps {
   hint?: string;
   disabled?: boolean;
   error?: string;
+  required?: boolean;
 }
 
 export function FileUpload({
@@ -36,6 +37,7 @@ export function FileUpload({
   hint,
   disabled = false,
   error,
+  required = false,
 }: FileUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -96,7 +98,12 @@ export function FileUpload({
 
   return (
     <div className="mb-4">
-      {label && <div className="block text-sm font-medium text-slate-700 mb-2">{label}</div>}
+      {label && (
+        <div className="block text-sm font-medium text-slate-700 mb-2">
+          {label}
+          {required && <span className="text-red-500 mr-1">*</span>}
+        </div>
+      )}
 
       {isImage && previewUrl ? (
         <div className="relative w-40 h-40 mb-3 rounded-lg overflow-hidden border border-slate-200 bg-slate-50">

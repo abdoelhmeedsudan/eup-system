@@ -163,6 +163,9 @@ export const translations = {
             content_text: "نص",
             content_file: "ملف",
             content_link: "رابط",
+            content_simulation: "محاكي تفاعلي",
+            open_simulation: "فتح المحاكي",
+            close_simulation: "إغلاق المحاكي",
             enroll_btn: "سجّل في الكورس"
         },
         account: {
@@ -348,6 +351,9 @@ export const translations = {
             content_text: "Text",
             content_file: "File",
             content_link: "Link",
+            content_simulation: "Interactive Simulator",
+            open_simulation: "Open Simulator",
+            close_simulation: "Close Simulator",
             enroll_btn: "Enroll in this Course"
         },
         account: {

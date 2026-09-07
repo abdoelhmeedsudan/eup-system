@@ -1,7 +1,9 @@
 import axios from "axios";
 
+export const ROOT_URL = import.meta.env.VITE_API_URL;
+
 const apiClient = axios.create({
-  baseURL: "http://localhost:5027/api",
+  baseURL: `${ROOT_URL}/api`,
   headers: { "Content-Type": "application/json" },
   timeout: 15000,
 });

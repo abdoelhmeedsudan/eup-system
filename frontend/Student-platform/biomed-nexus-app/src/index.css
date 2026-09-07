@@ -2,30 +2,37 @@
 
 :root {
   /* Brand Colors */
-  --primary: #4F46E5;
-  /* Indigo 600 */
-  --primary-hover: #4338ca;
-  /* Indigo 700 */
-  --secondary: #ec4899;
-  /* Pink 500 */
-  --accent: #8b5cf6;
-  /* Violet 500 */
+  --primary: #2563EB;
+  /* Blue 600 */
+  --primary-hover: #1D4ED8;
+  /* Blue 700 */
+  --secondary: #7C3AED;
+  /* Violet 600 */
+  --accent: #7C3AED;
+  /* Violet 600 */
+
+  /* Status Colors */
+  --success: #16A34A;
+  --warning: #F59E0B;
+  --danger: #DC2626;
 
   /* Text Colors */
-  --text-main: #1f2937;
-  /* Gray 800 */
-  --text-secondary: #4b5563;
-  /* Gray 600 */
-  --text-light: #9ca3af;
-  /* Gray 400 */
+  --text-main: #0F172A;
+  /* Slate 900 */
+  --text-secondary: #64748B;
+  /* Slate 500 (Muted) */
+  --text-light: #94A3B8;
+  /* Slate 400 */
   --text-white: #ffffff;
+  --muted: #64748B;
+  /* Slate 500 */
 
   /* Background Colors */
-  --bg-main: #f9fafb;
-  /* Gray 50 */
+  --bg-main: #F8FAFC;
+  /* Slate 50 */
   --bg-card: #ffffff;
-  --bg-section: #f3f4f6;
-  /* Gray 100 */
+  --bg-section: #F1F5F9;
+  /* Slate 100 */
 
   /* UI Elements */
   --radius-sm: 0.375rem;

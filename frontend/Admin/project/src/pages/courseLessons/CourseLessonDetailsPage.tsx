@@ -5,6 +5,7 @@ import { courseSectionService } from "../../services/courseSectionService";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { Loader } from "../../components/common/Loader";
 import { LessonContentType } from "../../utils/enums";
+import { HtmlPreviewFrame } from "../../components/common/HtmlPreviewFrame";
 import { DetailPageHeader, DetailCard, DetailSection, DetailField, DetailLink, YesNoBadge } from "../../components/common/DetailView";
 
 export function CourseLessonDetailsPage() {
@@ -103,6 +104,21 @@ export function CourseLessonDetailsPage() {
             <DetailSection title="المحتوى">
               <DetailField label="المحتوى (عربي)" value={lesson.contentAr} span />
               <DetailField label="المحتوى (إنجليزي)" value={lesson.contentEn} span />
+            </DetailSection>
+          )}
+
+          {contentType === 5 && (
+            <DetailSection title="محاكي HTML">
+              <div className="md:col-span-2 space-y-2">
+                <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">معاينة (عربي)</h3>
+                <HtmlPreviewFrame html={lesson.contentAr || ""} />
+              </div>
+              {lesson.contentEn && (
+                <div className="md:col-span-2 space-y-2">
+                  <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wide">معاينة (إنجليزي)</h3>
+                  <HtmlPreviewFrame html={lesson.contentEn} />
+                </div>
+              )}
             </DetailSection>
           )}
         </DetailCard>

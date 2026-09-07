@@ -122,6 +122,10 @@ export function CourseCreatePage() {
       newErrors.promoVideoUrl = "الرابط غير صالح";
     }
 
+    if (!coverFile) {
+      newErrors.coverImage = "صورة الغلاف مطلوبة";
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -338,11 +342,19 @@ export function CourseCreatePage() {
 
           <FormSection title="الوسائط">
             <FileUpload
+              label="صورة الغلاف"
+              required
               isImage
               accept="image/*"
               maxSizeMB={5}
               hint="JPG, PNG أو GIF بحد أقصى 5 ميجابايت"
-              onFileSelected={setCoverFile}
+              error={errors.coverImage}
+              onFileSelected={(file) => {
+                setCoverFile(file);
+                if (errors.coverImage) {
+                  setErrors((prev) => ({ ...prev, coverImage: "" }));
+                }
+              }}
               onClear={() => setCoverFile(null)}
             />
 

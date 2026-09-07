@@ -5,6 +5,7 @@ import { courseSectionService, type CourseSection } from "../../services/courseS
 import { FormInput } from "../../components/common/FormInput";
 import { SelectInput } from "../../components/common/SelectInput";
 import { TextareaInput } from "../../components/common/TextareaInput";
+import { HtmlPreviewFrame } from "../../components/common/HtmlPreviewFrame";
 import { FileUpload } from "../../components/common/FileUpload";
 import { ErrorAlert } from "../../components/common/ErrorAlert";
 import { SuccessAlert } from "../../components/common/SuccessAlert";
@@ -82,6 +83,12 @@ function validateLessonForm(formData: typeof emptyFormData) {
     }
     if (!formData.contentEn.trim()) {
       newErrors.contentEn = "المحتوى بالإنجليزية مطلوب";
+    }
+  }
+
+  if (contentType === 5) {
+    if (!formData.contentAr.trim()) {
+      newErrors.contentAr = "كود المحاكي (HTML) مطلوب";
     }
   }
 
@@ -175,6 +182,36 @@ function renderContentFields({
         required
         placeholder="https://..."
       />
+    );
+  }
+
+  if (type === 5) {
+    return (
+      <>
+        <TextareaInput
+          label="كود المحاكي (HTML) - عربي"
+          name="contentAr"
+          value={formData.contentAr}
+          onChange={handleChange}
+          error={errors.contentAr}
+          required
+          rows={10}
+          style={{ fontFamily: "monospace", direction: "ltr", textAlign: "left" }}
+          placeholder="<!DOCTYPE html>..."
+        />
+        <HtmlPreviewFrame html={formData.contentAr} />
+
+        <TextareaInput
+          label="كود المحاكي (HTML) - إنجليزي (اختياري، يُستخدم نفس كود العربي إن تُرك فارغاً)"
+          name="contentEn"
+          value={formData.contentEn}
+          onChange={handleChange}
+          error={errors.contentEn}
+          rows={10}
+          style={{ fontFamily: "monospace", direction: "ltr", textAlign: "left" }}
+          placeholder="<!DOCTYPE html>..."
+        />
+      </>
     );
   }
 

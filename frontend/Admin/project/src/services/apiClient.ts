@@ -1,7 +1,7 @@
 import axios, { type AxiosRequestConfig } from "axios";
 import { buildApiError } from "../utils/apiError";
 
-const ROOT_URL = "http://localhost:5027";
+const ROOT_URL = import.meta.env.VITE_API_URL as string;
 const API_BASE_URL = `${ROOT_URL}/api`;
 
 const apiClient = axios.create({

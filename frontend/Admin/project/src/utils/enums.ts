@@ -16,6 +16,7 @@ export const LessonContentType: Record<number, string> = {
   2: "نص",
   3: "ملف",
   4: "رابط",
+  5: "محاكي (HTML)",
 };
 
 export const EnrollmentStatus: Record<number, string> = {

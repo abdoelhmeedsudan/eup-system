@@ -3,7 +3,7 @@
 /* Hero Section */
 .hero-section {
     position: relative;
-    background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 45%, #fdf2f8 100%);
+    background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 50%, #eff6ff 100%);
     padding: 7rem 0 8rem;
     text-align: center;
     overflow: hidden;
@@ -23,7 +23,7 @@
 .hero-section::before {
     width: 420px;
     height: 420px;
-    background: radial-gradient(circle, rgba(79, 70, 229, 0.25), transparent 70%);
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.25), transparent 70%);
     top: -160px;
     inset-inline-end: -120px;
 }
@@ -31,7 +31,7 @@
 .hero-section::after {
     width: 380px;
     height: 380px;
-    background: radial-gradient(circle, rgba(236, 72, 153, 0.22), transparent 70%);
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.22), transparent 70%);
     bottom: -160px;
     inset-inline-start: -120px;
 }
@@ -73,7 +73,7 @@
     background-color: var(--bg-card);
     transform: translateY(calc(-30%));
     box-shadow: 0 20px 45px -15px rgba(31, 41, 55, 0.18);
-    border: 1px solid rgba(79, 70, 229, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.08);
     border-radius: var(--radius-lg);
     padding: 2rem;
     margin-bottom: -3rem;
@@ -117,7 +117,7 @@
 .search-input:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
 }
 
 .search-tags {
@@ -155,7 +155,7 @@ button.tag-btn {
     background-color: var(--primary);
     border-color: var(--primary);
     color: #fff;
-    box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.5);
+    box-shadow: 0 6px 14px -4px rgba(37, 99, 235, 0.5);
 }
 
 /* Featured Courses */
@@ -179,7 +179,7 @@ button.tag-btn {
 .course-card:hover {
     transform: translateY(-8px);
     box-shadow: var(--shadow-lg);
-    border-color: rgba(79, 70, 229, 0.25);
+    border-color: rgba(37, 99, 235, 0.25);
 }
 
 .course-image {
@@ -193,11 +193,11 @@ button.tag-btn {
 }
 
 .course-card:nth-child(3n+2) .course-image {
-    background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary-hover) 100%);
 }
 
 .course-card:nth-child(3n) .course-image {
-    background: linear-gradient(135deg, #0ea5e9 0%, var(--primary) 100%);
+    background: linear-gradient(135deg, #60a5fa 0%, var(--primary) 100%);
 }
 
 .course-image::before {
@@ -301,7 +301,7 @@ button.tag-btn {
 .feature-icon {
     width: 3.5rem;
     height: 3.5rem;
-    background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+    background: linear-gradient(135deg, #dbeafe, #ede9fe);
     color: var(--primary);
     border-radius: 1.1rem;
     display: flex;
@@ -356,7 +356,7 @@ button.tag-btn {
     font-weight: 800;
     margin: -4.5rem auto 1.5rem;
     /* Pull up to sit on edge */
-    box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
     border: 4px solid var(--bg-main);
     /* Match background to create spacing */
 }
@@ -388,7 +388,7 @@ button.tag-btn {
     background: linear-gradient(135deg, var(--primary), var(--accent));
     border-radius: 50%;
     margin: 0 auto 1.25rem;
-    box-shadow: 0 0 0 5px var(--bg-card), 0 0 0 7px rgba(79, 70, 229, 0.15);
+    box-shadow: 0 0 0 5px var(--bg-card), 0 0 0 7px rgba(37, 99, 235, 0.15);
     transition: transform 0.3s ease;
 }
 
@@ -457,7 +457,7 @@ button.tag-btn {
 /* Stats */
 .stats-section {
     position: relative;
-    background: linear-gradient(120deg, var(--primary) 0%, #6366f1 55%, var(--accent) 100%);
+    background: linear-gradient(120deg, var(--primary) 0%, #4f46e5 55%, var(--accent) 100%);
     color: white;
     overflow: hidden;
     isolation: isolate;
@@ -509,8 +509,8 @@ button.tag-btn {
 .cta-section {
     position: relative;
     text-align: center;
-    background: linear-gradient(135deg, #fdf2f8 0%, #ede9fe 100%);
-    border: 1px solid rgba(139, 92, 246, 0.12);
+    background: linear-gradient(135deg, #eff6ff 0%, #ede9fe 100%);
+    border: 1px solid rgba(124, 58, 237, 0.12);
     border-radius: var(--radius-lg);
     padding: 4.5rem 2rem;
     margin: 4rem auto;
@@ -523,7 +523,7 @@ button.tag-btn {
     position: absolute;
     width: 300px;
     height: 300px;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.18), transparent 70%);
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.18), transparent 70%);
     border-radius: 50%;
     top: -120px;
     inset-inline-end: -100px;
@@ -537,7 +537,7 @@ button.tag-btn {
 
 /* Footer */
 .footer {
-    background: #1f2937;
+    background: #1e293b;
     color: white;
     padding-top: 4rem;
     border-top: 4px solid transparent;
@@ -566,7 +566,7 @@ button.tag-btn {
 }
 
 .footer-links a {
-    color: #9ca3af;
+    color: #94a3b8;
     transition: color 0.2s, transform 0.2s;
     display: inline-block;
 }
@@ -581,10 +581,10 @@ button.tag-btn {
 }
 
 .footer-bottom {
-    border-top: 1px solid #374151;
+    border-top: 1px solid #334155;
     padding: 2rem 0;
     text-align: center;
-    color: #9ca3af;
+    color: #94a3b8;
     font-size: 0.875rem;
 }
 
@@ -661,15 +661,15 @@ button.tag-btn {
 /* Button Pulse */
 @keyframes pulse-glow {
     0% {
-        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4);
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4);
     }
 
     70% {
-        box-shadow: 0 0 0 10px rgba(79, 70, 229, 0);
+        box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
     }
 
     100% {
-        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
     }
 }
 
@@ -683,8 +683,8 @@ button.tag-btn {
 }
 
 .faq-item.active {
-    background-color: #eef2ff;
-    border-color: rgba(79, 70, 229, 0.15);
+    background-color: #eff6ff;
+    border-color: rgba(37, 99, 235, 0.15);
     border-inline-start-color: var(--primary);
 }
 
